@@ -1,0 +1,31 @@
+kind = "web"
+previewPath = "/"
+title = "Brokazy - AI Investment Marketplace"
+version = "1.0.0"
+id = "artifacts/brokazy"
+router = "path"
+
+[[integratedSkills]]
+name = "react-vite"
+version = "1.0.0"
+
+[[services]]
+localPort = 22130
+name = "web"
+paths = ["/"]
+
+[services.development]
+run = "pnpm --filter @workspace/brokazy run dev"
+
+[services.env]
+PORT = "22130"
+BASE_PATH = "/"
+
+[services.production]
+build = ["pnpm", "--filter", "@workspace/brokazy", "run", "build"]
+publicDir = "artifacts/brokazy/dist/public"
+serve = "static"
+
+[[services.production.rewrites]]
+from = "/*"
+to = "/index.html"

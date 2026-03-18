@@ -1,0 +1,18 @@
+packages:
+  "framer-motion": "For stunning premium page transitions and micro-interactions"
+  "recharts": "For the trading and marketplace interactive charts"
+  "date-fns": "For formatting transaction and post dates"
+  "clsx": "Utility for constructing className strings conditionally"
+  "tailwind-merge": "Utility for merging tailwind classes without style conflicts"
+
+images:
+  - path: "artifacts/brokazy/public/images/hero-bg.png"
+    description: "Dark premium financial background with deep navy and electric blue glowing grid lines and abstract abstract stock market waves, subtle depth, cinematic lighting"
+    aspect_ratio: "16:9"
+  - path: "artifacts/brokazy/public/images/premium-badge.png"
+    description: "A luxurious 3D gold and amber glowing shield emblem, isolated on a transparent background, high-end financial logo aesthetic"
+    aspect_ratio: "1:1"
+
+notes:
+  - Application uses the generated TanStack Query hooks from @workspace/api-client-react
+  - Dark financial theme with custom UI components (bypassing basic shadcn for a more premium look)

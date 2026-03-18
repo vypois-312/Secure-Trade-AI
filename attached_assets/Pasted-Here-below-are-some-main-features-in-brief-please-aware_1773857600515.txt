@@ -1,0 +1,17 @@
+Here below are some main features in brief (please aware to enable function applying credit/debit card for any in-app transaction in need):
+
+Subscription based model: Any user can pay for a premium package to unlock premium features in a duration of cycle. Premium investors can access statistical tools to capture previous recording history of recommendation from certified stock brokers. Premium brokers can access working dashboard with AI tools to help analyze stock and compose content automatically when create post/article or explanation for recommendation from private room chat
+
+Broker's consultancy fee. Brokers can configure multiple chargeable private chat rooms. Any user can pay for these private chat room memberships to get updates from VIP investing information with some special method of recommendation. Premium user can access analytic tool to track all records from these recommendation and call brokers for live consultancy during their trading session)
+
+Safe investment marketplace: 
+Brokazy’s AI system will filter, verify to display recommendations heated from other stock brokerage firms prior one trading day to let user will prepare money to deposit (these are called rumors with hided stock or ETF code name, only visible to trade graph view/ all indexes . User can directly fund in Brokazy's wallet and deposit to purchase a limit amount of recommended guaranteed ETF or stock). Be aware that user should pay insurance fee of 3% for any risk of loss in guarantee. Profits should be kept for all in-app expense.
+
+Free-style trading. User can use our integrated gateway to deposit/withdraw money from Brokazy to other securities account and can be able to trade directly from Brokazy's dashboard simulated for all functionality from other securities company (system will be sync between brokazy and securities company). The stop-loss is always required to set for any executed order to protect user.
+
+Affiliation marketplace:
+Affiliate all trading gateway from certified brokerage firm (we do not intend to build us as a trading platform but to integrate all other available trading gateway inside Brokazy's platform)
+Affiliate for in-app spending incorporated with all 3rd party service provider (Ecommerce/Delivery/Edtech/Car/Real estate) with an overlay tag of provider name on item. This is designed with a screen as shopping marketplace
+Applicable for payment on POS/NFC: User could use Brokazy's loan for spending at offline store via POS payment service, NFC, etc. (Think out some way to earn revenue for these payment-> consult from outsource partner.)
+
+Social Home timeline feed: Posting, Livestreaming and other applicable messaging/calling function should be implemented. Also, there may have section of advertisement display from B2B service provider (Google or other browser vendor) to drive more revenue in the early stage for our company. Premium subscriber/user will not see advertisement on home timeline feed and other pages.

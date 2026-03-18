@@ -1,22 +1,41 @@
 openapi: 3.1.0
 info:
-  # Do not change the title, if the title changes, the import paths will be broken
   title: Api
   version: 0.1.0
-  description: API specification
+  description: Brokazy AI Investment Marketplace API
 servers:
   - url: /api
     description: Base API path
 tags:
   - name: health
     description: Health operations
+  - name: auth
+    description: Authentication
+  - name: users
+    description: User management
+  - name: feed
+    description: Social feed
+  - name: marketplace
+    description: Safe investment marketplace
+  - name: brokers
+    description: Broker operations
+  - name: trading
+    description: Free-style trading
+  - name: wallet
+    description: Wallet operations
+  - name: subscriptions
+    description: Subscription plans
+  - name: affiliate
+    description: Affiliate marketplace
+  - name: chat
+    description: Private chat rooms
+
 paths:
   /healthz:
     get:
       operationId: healthCheck
       tags: [health]
       summary: Health check
-      description: Returns server health status
       responses:
         "200":
           description: Healthy
@@ -24,6 +43,416 @@ paths:
             application/json:
               schema:
                 $ref: "#/components/schemas/HealthStatus"
+
+  /auth/me:
+    get:
+      operationId: getMe
+      tags: [auth]
+      summary: Get current user
+      responses:
+        "200":
+          description: Current user
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/User"
+        "401":
+          description: Unauthorized
+
+  /users/profile:
+    put:
+      operationId: updateProfile
+      tags: [users]
+      summary: Update user profile
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/UpdateProfileRequest"
+      responses:
+        "200":
+          description: Updated user
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/User"
+
+  /feed/posts:
+    get:
+      operationId: getFeedPosts
+      tags: [feed]
+      summary: Get social feed posts
+      parameters:
+        - in: query
+          name: page
+          schema:
+            type: integer
+            default: 1
+        - in: query
+          name: limit
+          schema:
+            type: integer
+            default: 20
+      responses:
+        "200":
+          description: List of posts
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/PostsResponse"
+    post:
+      operationId: createPost
+      tags: [feed]
+      summary: Create a new post
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/CreatePostRequest"
+      responses:
+        "201":
+          description: Created post
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Post"
+
+  /feed/posts/{postId}/like:
+    post:
+      operationId: likePost
+      tags: [feed]
+      summary: Like a post
+      parameters:
+        - in: path
+          name: postId
+          required: true
+          schema:
+            type: integer
+      responses:
+        "200":
+          description: Like response
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/LikeResponse"
+
+  /marketplace/recommendations:
+    get:
+      operationId: getRecommendations
+      tags: [marketplace]
+      summary: Get AI-filtered stock/ETF recommendations
+      parameters:
+        - in: query
+          name: type
+          schema:
+            type: string
+            enum: [stock, etf, all]
+            default: all
+      responses:
+        "200":
+          description: List of recommendations
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/RecommendationsResponse"
+
+  /marketplace/invest:
+    post:
+      operationId: investInRecommendation
+      tags: [marketplace]
+      summary: Invest in a guaranteed recommendation
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/InvestRequest"
+      responses:
+        "200":
+          description: Investment result
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/InvestmentResult"
+
+  /marketplace/investments:
+    get:
+      operationId: getUserInvestments
+      tags: [marketplace]
+      summary: Get user's investments
+      responses:
+        "200":
+          description: User investments
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/InvestmentsResponse"
+
+  /brokers:
+    get:
+      operationId: getBrokers
+      tags: [brokers]
+      summary: Get list of verified brokers
+      responses:
+        "200":
+          description: List of brokers
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/BrokersResponse"
+
+  /brokers/{brokerId}:
+    get:
+      operationId: getBroker
+      tags: [brokers]
+      summary: Get broker details
+      parameters:
+        - in: path
+          name: brokerId
+          required: true
+          schema:
+            type: integer
+      responses:
+        "200":
+          description: Broker details
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/BrokerProfile"
+
+  /brokers/rooms:
+    get:
+      operationId: getChatRooms
+      tags: [chat]
+      summary: Get available broker chat rooms
+      responses:
+        "200":
+          description: List of chat rooms
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ChatRoomsResponse"
+
+  /brokers/rooms/{roomId}/join:
+    post:
+      operationId: joinChatRoom
+      tags: [chat]
+      summary: Join a broker's private chat room
+      parameters:
+        - in: path
+          name: roomId
+          required: true
+          schema:
+            type: integer
+      responses:
+        "200":
+          description: Join result
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/JoinRoomResult"
+
+  /brokers/rooms/{roomId}/messages:
+    get:
+      operationId: getChatMessages
+      tags: [chat]
+      summary: Get messages in a chat room
+      parameters:
+        - in: path
+          name: roomId
+          required: true
+          schema:
+            type: integer
+      responses:
+        "200":
+          description: Chat messages
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/MessagesResponse"
+
+  /trading/orders:
+    get:
+      operationId: getTradingOrders
+      tags: [trading]
+      summary: Get user's trading orders
+      responses:
+        "200":
+          description: Trading orders
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/TradingOrdersResponse"
+    post:
+      operationId: createTradingOrder
+      tags: [trading]
+      summary: Create a trading order
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/CreateTradingOrderRequest"
+      responses:
+        "201":
+          description: Created order
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/TradingOrder"
+
+  /trading/watchlist:
+    get:
+      operationId: getWatchlist
+      tags: [trading]
+      summary: Get user's watchlist
+      responses:
+        "200":
+          description: Watchlist
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/WatchlistResponse"
+
+  /trading/market-data:
+    get:
+      operationId: getMarketData
+      tags: [trading]
+      summary: Get market data for symbols
+      parameters:
+        - in: query
+          name: symbols
+          schema:
+            type: string
+      responses:
+        "200":
+          description: Market data
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/MarketDataResponse"
+
+  /wallet/balance:
+    get:
+      operationId: getWalletBalance
+      tags: [wallet]
+      summary: Get wallet balance
+      responses:
+        "200":
+          description: Wallet balance
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/WalletBalance"
+
+  /wallet/deposit:
+    post:
+      operationId: depositFunds
+      tags: [wallet]
+      summary: Deposit funds to wallet
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/DepositRequest"
+      responses:
+        "200":
+          description: Deposit result
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/TransactionResult"
+
+  /wallet/withdraw:
+    post:
+      operationId: withdrawFunds
+      tags: [wallet]
+      summary: Withdraw funds from wallet
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/WithdrawRequest"
+      responses:
+        "200":
+          description: Withdraw result
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/TransactionResult"
+
+  /wallet/transactions:
+    get:
+      operationId: getTransactions
+      tags: [wallet]
+      summary: Get transaction history
+      responses:
+        "200":
+          description: Transaction history
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/TransactionsResponse"
+
+  /subscriptions/plans:
+    get:
+      operationId: getSubscriptionPlans
+      tags: [subscriptions]
+      summary: Get available subscription plans
+      responses:
+        "200":
+          description: Subscription plans
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/SubscriptionPlansResponse"
+
+  /subscriptions/subscribe:
+    post:
+      operationId: subscribeToPlan
+      tags: [subscriptions]
+      summary: Subscribe to a plan
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/SubscribeRequest"
+      responses:
+        "200":
+          description: Subscription result
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/SubscriptionResult"
+
+  /affiliate/products:
+    get:
+      operationId: getAffiliateProducts
+      tags: [affiliate]
+      summary: Get affiliate marketplace products
+      parameters:
+        - in: query
+          name: category
+          schema:
+            type: string
+        - in: query
+          name: page
+          schema:
+            type: integer
+            default: 1
+      responses:
+        "200":
+          description: Products
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/AffiliateProductsResponse"
+
 components:
   schemas:
     HealthStatus:
@@ -34,3 +463,891 @@ components:
       required:
         - status
 
+    User:
+      type: object
+      properties:
+        id:
+          type: integer
+        username:
+          type: string
+        email:
+          type: string
+        displayName:
+          type: string
+        avatarUrl:
+          type: string
+          nullable: true
+        role:
+          type: string
+          enum: [user, broker, admin]
+        isPremium:
+          type: boolean
+        walletBalance:
+          type: number
+        subscriptionTier:
+          type: string
+          enum: [free, premium_user, premium_broker]
+        createdAt:
+          type: string
+      required:
+        - id
+        - username
+        - email
+        - displayName
+        - role
+        - isPremium
+        - walletBalance
+        - subscriptionTier
+        - createdAt
+
+    UpdateProfileRequest:
+      type: object
+      properties:
+        displayName:
+          type: string
+        avatarUrl:
+          type: string
+
+    Post:
+      type: object
+      properties:
+        id:
+          type: integer
+        authorId:
+          type: integer
+        authorName:
+          type: string
+        authorAvatar:
+          type: string
+          nullable: true
+        authorRole:
+          type: string
+        content:
+          type: string
+        imageUrl:
+          type: string
+          nullable: true
+        ticker:
+          type: string
+          nullable: true
+        likes:
+          type: integer
+        comments:
+          type: integer
+        isLiked:
+          type: boolean
+        createdAt:
+          type: string
+      required:
+        - id
+        - authorId
+        - authorName
+        - authorRole
+        - content
+        - likes
+        - comments
+        - isLiked
+        - createdAt
+
+    PostsResponse:
+      type: object
+      properties:
+        posts:
+          type: array
+          items:
+            $ref: "#/components/schemas/Post"
+        total:
+          type: integer
+        page:
+          type: integer
+      required:
+        - posts
+        - total
+        - page
+
+    CreatePostRequest:
+      type: object
+      properties:
+        content:
+          type: string
+        imageUrl:
+          type: string
+        ticker:
+          type: string
+      required:
+        - content
+
+    LikeResponse:
+      type: object
+      properties:
+        liked:
+          type: boolean
+        likes:
+          type: integer
+      required:
+        - liked
+        - likes
+
+    Recommendation:
+      type: object
+      properties:
+        id:
+          type: integer
+        type:
+          type: string
+          enum: [stock, etf]
+        hiddenCode:
+          type: string
+        description:
+          type: string
+        expectedReturn:
+          type: number
+        riskLevel:
+          type: string
+          enum: [low, medium, high]
+        insuranceFeePercent:
+          type: number
+        minInvestment:
+          type: number
+        maxInvestment:
+          type: number
+        tradeDate:
+          type: string
+        isGuaranteed:
+          type: boolean
+        aiConfidenceScore:
+          type: number
+        chartData:
+          type: array
+          items:
+            $ref: "#/components/schemas/ChartPoint"
+        sourceFirms:
+          type: array
+          items:
+            type: string
+        status:
+          type: string
+          enum: [upcoming, active, closed]
+      required:
+        - id
+        - type
+        - hiddenCode
+        - description
+        - expectedReturn
+        - riskLevel
+        - insuranceFeePercent
+        - minInvestment
+        - maxInvestment
+        - tradeDate
+        - isGuaranteed
+        - aiConfidenceScore
+        - chartData
+        - sourceFirms
+        - status
+
+    ChartPoint:
+      type: object
+      properties:
+        date:
+          type: string
+        value:
+          type: number
+        volume:
+          type: integer
+      required:
+        - date
+        - value
+        - volume
+
+    RecommendationsResponse:
+      type: object
+      properties:
+        recommendations:
+          type: array
+          items:
+            $ref: "#/components/schemas/Recommendation"
+      required:
+        - recommendations
+
+    InvestRequest:
+      type: object
+      properties:
+        recommendationId:
+          type: integer
+        amount:
+          type: number
+        payInsuranceFee:
+          type: boolean
+      required:
+        - recommendationId
+        - amount
+        - payInsuranceFee
+
+    InvestmentResult:
+      type: object
+      properties:
+        success:
+          type: boolean
+        investmentId:
+          type: integer
+        amount:
+          type: number
+        insuranceFee:
+          type: number
+        totalDeducted:
+          type: number
+        newBalance:
+          type: number
+        message:
+          type: string
+      required:
+        - success
+        - amount
+        - insuranceFee
+        - totalDeducted
+        - newBalance
+        - message
+
+    Investment:
+      type: object
+      properties:
+        id:
+          type: integer
+        recommendationId:
+          type: integer
+        ticker:
+          type: string
+        description:
+          type: string
+        amount:
+          type: number
+        insuranceFee:
+          type: number
+        currentValue:
+          type: number
+        gainLoss:
+          type: number
+        gainLossPercent:
+          type: number
+        status:
+          type: string
+          enum: [active, completed, insured]
+        investedAt:
+          type: string
+      required:
+        - id
+        - recommendationId
+        - ticker
+        - description
+        - amount
+        - insuranceFee
+        - currentValue
+        - gainLoss
+        - gainLossPercent
+        - status
+        - investedAt
+
+    InvestmentsResponse:
+      type: object
+      properties:
+        investments:
+          type: array
+          items:
+            $ref: "#/components/schemas/Investment"
+        totalInvested:
+          type: number
+        totalCurrentValue:
+          type: number
+        totalGainLoss:
+          type: number
+      required:
+        - investments
+        - totalInvested
+        - totalCurrentValue
+        - totalGainLoss
+
+    BrokerProfile:
+      type: object
+      properties:
+        id:
+          type: integer
+        userId:
+          type: integer
+        displayName:
+          type: string
+        avatarUrl:
+          type: string
+          nullable: true
+        firm:
+          type: string
+        certificationNumber:
+          type: string
+        specialization:
+          type: array
+          items:
+            type: string
+        rating:
+          type: number
+        totalFollowers:
+          type: integer
+        successRate:
+          type: number
+        isVerified:
+          type: boolean
+        bio:
+          type: string
+        chatRooms:
+          type: array
+          items:
+            $ref: "#/components/schemas/ChatRoom"
+      required:
+        - id
+        - userId
+        - displayName
+        - firm
+        - certificationNumber
+        - specialization
+        - rating
+        - totalFollowers
+        - successRate
+        - isVerified
+        - bio
+        - chatRooms
+
+    BrokersResponse:
+      type: object
+      properties:
+        brokers:
+          type: array
+          items:
+            $ref: "#/components/schemas/BrokerProfile"
+      required:
+        - brokers
+
+    ChatRoom:
+      type: object
+      properties:
+        id:
+          type: integer
+        brokerId:
+          type: integer
+        brokerName:
+          type: string
+        brokerAvatar:
+          type: string
+          nullable: true
+        name:
+          type: string
+        description:
+          type: string
+        monthlyFee:
+          type: number
+        memberCount:
+          type: integer
+        isMember:
+          type: boolean
+        isLiveNow:
+          type: boolean
+        lastActivity:
+          type: string
+      required:
+        - id
+        - brokerId
+        - brokerName
+        - name
+        - description
+        - monthlyFee
+        - memberCount
+        - isMember
+        - isLiveNow
+        - lastActivity
+
+    ChatRoomsResponse:
+      type: object
+      properties:
+        rooms:
+          type: array
+          items:
+            $ref: "#/components/schemas/ChatRoom"
+      required:
+        - rooms
+
+    JoinRoomResult:
+      type: object
+      properties:
+        success:
+          type: boolean
+        message:
+          type: string
+        newBalance:
+          type: number
+      required:
+        - success
+        - message
+
+    ChatMessage:
+      type: object
+      properties:
+        id:
+          type: integer
+        roomId:
+          type: integer
+        authorId:
+          type: integer
+        authorName:
+          type: string
+        authorAvatar:
+          type: string
+          nullable: true
+        isBroker:
+          type: boolean
+        content:
+          type: string
+        ticker:
+          type: string
+          nullable: true
+        attachedChart:
+          type: boolean
+        createdAt:
+          type: string
+      required:
+        - id
+        - roomId
+        - authorId
+        - authorName
+        - isBroker
+        - content
+        - attachedChart
+        - createdAt
+
+    MessagesResponse:
+      type: object
+      properties:
+        messages:
+          type: array
+          items:
+            $ref: "#/components/schemas/ChatMessage"
+      required:
+        - messages
+
+    TradingOrder:
+      type: object
+      properties:
+        id:
+          type: integer
+        symbol:
+          type: string
+        orderType:
+          type: string
+          enum: [buy, sell]
+        orderMode:
+          type: string
+          enum: [market, limit]
+        quantity:
+          type: number
+        limitPrice:
+          type: number
+          nullable: true
+        stopLoss:
+          type: number
+        status:
+          type: string
+          enum: [pending, filled, cancelled, rejected]
+        filledPrice:
+          type: number
+          nullable: true
+        totalValue:
+          type: number
+          nullable: true
+        brokerFirm:
+          type: string
+        createdAt:
+          type: string
+      required:
+        - id
+        - symbol
+        - orderType
+        - orderMode
+        - quantity
+        - stopLoss
+        - status
+        - brokerFirm
+        - createdAt
+
+    TradingOrdersResponse:
+      type: object
+      properties:
+        orders:
+          type: array
+          items:
+            $ref: "#/components/schemas/TradingOrder"
+        positions:
+          type: array
+          items:
+            $ref: "#/components/schemas/Position"
+      required:
+        - orders
+        - positions
+
+    Position:
+      type: object
+      properties:
+        symbol:
+          type: string
+        quantity:
+          type: number
+        avgCost:
+          type: number
+        currentPrice:
+          type: number
+        marketValue:
+          type: number
+        gainLoss:
+          type: number
+        gainLossPercent:
+          type: number
+        stopLoss:
+          type: number
+      required:
+        - symbol
+        - quantity
+        - avgCost
+        - currentPrice
+        - marketValue
+        - gainLoss
+        - gainLossPercent
+        - stopLoss
+
+    CreateTradingOrderRequest:
+      type: object
+      properties:
+        symbol:
+          type: string
+        orderType:
+          type: string
+          enum: [buy, sell]
+        orderMode:
+          type: string
+          enum: [market, limit]
+        quantity:
+          type: number
+        limitPrice:
+          type: number
+        stopLoss:
+          type: number
+        brokerFirm:
+          type: string
+      required:
+        - symbol
+        - orderType
+        - orderMode
+        - quantity
+        - stopLoss
+        - brokerFirm
+
+    WatchlistResponse:
+      type: object
+      properties:
+        symbols:
+          type: array
+          items:
+            $ref: "#/components/schemas/WatchlistSymbol"
+      required:
+        - symbols
+
+    WatchlistSymbol:
+      type: object
+      properties:
+        symbol:
+          type: string
+        name:
+          type: string
+        price:
+          type: number
+        change:
+          type: number
+        changePercent:
+          type: number
+        volume:
+          type: integer
+      required:
+        - symbol
+        - name
+        - price
+        - change
+        - changePercent
+        - volume
+
+    MarketDataResponse:
+      type: object
+      properties:
+        data:
+          type: array
+          items:
+            $ref: "#/components/schemas/MarketSymbol"
+      required:
+        - data
+
+    MarketSymbol:
+      type: object
+      properties:
+        symbol:
+          type: string
+        name:
+          type: string
+        price:
+          type: number
+        change:
+          type: number
+        changePercent:
+          type: number
+        volume:
+          type: integer
+        high:
+          type: number
+        low:
+          type: number
+        marketCap:
+          type: string
+      required:
+        - symbol
+        - name
+        - price
+        - change
+        - changePercent
+        - volume
+        - high
+        - low
+        - marketCap
+
+    WalletBalance:
+      type: object
+      properties:
+        balance:
+          type: number
+        investedAmount:
+          type: number
+        availableBalance:
+          type: number
+        pendingDeposits:
+          type: number
+        totalEarnings:
+          type: number
+      required:
+        - balance
+        - investedAmount
+        - availableBalance
+        - pendingDeposits
+        - totalEarnings
+
+    DepositRequest:
+      type: object
+      properties:
+        amount:
+          type: number
+        paymentMethod:
+          type: string
+          enum: [card, bank_transfer]
+        cardLast4:
+          type: string
+      required:
+        - amount
+        - paymentMethod
+
+    WithdrawRequest:
+      type: object
+      properties:
+        amount:
+          type: number
+        destinationAccount:
+          type: string
+      required:
+        - amount
+        - destinationAccount
+
+    TransactionResult:
+      type: object
+      properties:
+        success:
+          type: boolean
+        transactionId:
+          type: integer
+        amount:
+          type: number
+        newBalance:
+          type: number
+        message:
+          type: string
+      required:
+        - success
+        - amount
+        - newBalance
+        - message
+
+    Transaction:
+      type: object
+      properties:
+        id:
+          type: integer
+        type:
+          type: string
+          enum: [deposit, withdrawal, investment, insurance_fee, subscription, chat_room_fee, earnings]
+        amount:
+          type: number
+        description:
+          type: string
+        status:
+          type: string
+          enum: [pending, completed, failed]
+        createdAt:
+          type: string
+      required:
+        - id
+        - type
+        - amount
+        - description
+        - status
+        - createdAt
+
+    TransactionsResponse:
+      type: object
+      properties:
+        transactions:
+          type: array
+          items:
+            $ref: "#/components/schemas/Transaction"
+      required:
+        - transactions
+
+    SubscriptionPlan:
+      type: object
+      properties:
+        id:
+          type: string
+        name:
+          type: string
+        tier:
+          type: string
+          enum: [free, premium_user, premium_broker]
+        price:
+          type: number
+        billingCycle:
+          type: string
+          enum: [monthly, yearly]
+        features:
+          type: array
+          items:
+            type: string
+        isCurrentPlan:
+          type: boolean
+      required:
+        - id
+        - name
+        - tier
+        - price
+        - billingCycle
+        - features
+        - isCurrentPlan
+
+    SubscriptionPlansResponse:
+      type: object
+      properties:
+        plans:
+          type: array
+          items:
+            $ref: "#/components/schemas/SubscriptionPlan"
+        currentTier:
+          type: string
+      required:
+        - plans
+        - currentTier
+
+    SubscribeRequest:
+      type: object
+      properties:
+        planId:
+          type: string
+        paymentMethod:
+          type: string
+          enum: [card, wallet]
+        cardLast4:
+          type: string
+      required:
+        - planId
+        - paymentMethod
+
+    SubscriptionResult:
+      type: object
+      properties:
+        success:
+          type: boolean
+        message:
+          type: string
+        newTier:
+          type: string
+        expiresAt:
+          type: string
+      required:
+        - success
+        - message
+        - newTier
+
+    AffiliateProduct:
+      type: object
+      properties:
+        id:
+          type: integer
+        name:
+          type: string
+        description:
+          type: string
+        price:
+          type: number
+        imageUrl:
+          type: string
+        category:
+          type: string
+          enum: [ecommerce, delivery, edtech, car, real_estate]
+        provider:
+          type: string
+        providerLogo:
+          type: string
+        rating:
+          type: number
+        reviewCount:
+          type: integer
+        affiliateUrl:
+          type: string
+        isLoanEligible:
+          type: boolean
+      required:
+        - id
+        - name
+        - description
+        - price
+        - imageUrl
+        - category
+        - provider
+        - providerLogo
+        - rating
+        - reviewCount
+        - affiliateUrl
+        - isLoanEligible
+
+    AffiliateProductsResponse:
+      type: object
+      properties:
+        products:
+          type: array
+          items:
+            $ref: "#/components/schemas/AffiliateProduct"
+        categories:
+          type: array
+          items:
+            type: string
+        total:
+          type: integer
+      required:
+        - products
+        - categories
+        - total
