@@ -1,75 +1,83 @@
-import { Card, CardHeader, CardContent, Button, Badge } from "@/components/ui"
-import { Check, Crown, Zap } from "lucide-react"
+import { useGetSubscriptionPlans, useSubscribeToPlan } from "@workspace/api-client-react"
+import { Card, CardContent, CardHeader, Button, Badge } from "@/components/ui"
+import { Crown, CheckCircle2, Star } from "lucide-react"
 
 export default function SubscriptionsPage() {
+  const { data } = useGetSubscriptionPlans()
+  const subscribe = useSubscribeToPlan()
+
+  const plans = data?.plans || [
+    { id: "free", name: "Free Investor", tier: "free", price: 0, features: ["Social feed access (with ads)", "View AI recommendations", "Basic market data", "Standard trading dashboard", "Community access"], isCurrentPlan: true },
+    { id: "premium_user", name: "Premium Investor", tier: "premium_user", price: 29, features: ["Everything in Free", "Ad-free experience", "Advanced analytics tools", "Track broker recommendation history", "Live consultancy with brokers", "Reveal hidden ticker codes"], isCurrentPlan: false },
+    { id: "premium_broker", name: "Premium Broker", tier: "premium_broker", price: 79, features: ["Everything in Premium Investor", "FRIT Signal Execution Engine", "Create private chat rooms", "Set custom consultancy fees", "Advanced broker dashboard", "Verified broker badge"], isCurrentPlan: false },
+  ]
+
+  const handleSubscribe = async (planId: string) => {
+    try {
+      await subscribe.mutateAsync({
+        data: { planId, paymentMethod: 'wallet' }
+      })
+    } catch (e) {
+      console.error(e)
+    }
+  }
+
   return (
-    <div className="max-w-6xl mx-auto space-y-12 pb-20 pt-8">
-      <div className="text-center max-w-2xl mx-auto">
-        <h1 className="text-4xl sm:text-5xl font-display font-bold text-white mb-4">Elevate Your Trading</h1>
-        <p className="text-lg text-muted-foreground">Unlock institutional-grade AI analytics, premium broker access, and advanced portfolio protection.</p>
+    <div className="space-y-12 pb-20 max-w-6xl mx-auto">
+      <div className="text-center space-y-4">
+        <div className="inline-flex items-center justify-center p-4 rounded-full bg-accent/10 mb-2">
+          <Crown size={48} className="text-accent glow-accent" />
+        </div>
+        <h1 className="text-4xl md:text-5xl font-display font-extrabold text-white tracking-tight">Upgrade Your Arsenal</h1>
+        <p className="text-muted-foreground max-w-2xl mx-auto text-lg">
+          Unlock institutional-grade tools, remove ads, and get access to the FRIT signal engine. Pay directly using your Wallet or Offset Fund.
+        </p>
       </div>
 
-      <div className="grid grid-cols-1 md:grid-cols-3 gap-8 items-center">
-        
-        {/* Basic */}
-        <Card className="bg-black/40 border-white/5">
-          <CardHeader className="text-center pb-2">
-            <h3 className="text-xl font-medium text-muted-foreground mb-2">Free Account</h3>
-            <div className="text-4xl font-bold text-white mb-2">$0<span className="text-lg text-muted-foreground font-normal">/mo</span></div>
-          </CardHeader>
-          <CardContent className="p-8 pt-4">
-            <ul className="space-y-4 mb-8">
-              {['Standard Social Feed (Ad Supported)', 'Access to Safe Marketplace', 'Standard Trading Dashboard', 'Basic Wallet Features'].map(feature => (
-                <li key={feature} className="flex items-center gap-3 text-sm text-foreground/80">
-                  <Check size={18} className="text-muted-foreground" /> {feature}
-                </li>
-              ))}
-            </ul>
-            <Button className="w-full" variant="outline" disabled>Current Plan</Button>
-          </CardContent>
-        </Card>
-
-        {/* Premium User */}
-        <Card className="relative border-accent/50 shadow-[0_0_40px_rgba(251,191,36,0.15)] md:scale-105 z-10 bg-card overflow-visible">
-          <div className="absolute -top-4 left-0 right-0 flex justify-center">
-            <Badge variant="premium" className="px-4 py-1 text-sm font-bold shadow-lg uppercase tracking-wider">Most Popular</Badge>
-          </div>
-          <CardHeader className="text-center pb-2 pt-10">
-            <Crown size={32} className="text-accent mx-auto mb-2" />
-            <h3 className="text-2xl font-bold text-transparent bg-clip-text bg-gradient-to-r from-amber-200 to-accent mb-2">Premium Investor</h3>
-            <div className="text-5xl font-bold text-white mb-2">$29<span className="text-lg text-muted-foreground font-normal">/mo</span></div>
-          </CardHeader>
-          <CardContent className="p-8 pt-4">
-            <ul className="space-y-4 mb-8">
-              {['Ad-free Social Experience', 'Premium AI Analytics & Trends', 'Track Broker Historical Accuracy', 'Live 1-on-1 Consultancy Access', 'Discounted Marketplace Insurance (2%)', 'Priority Support'].map(feature => (
-                <li key={feature} className="flex items-center gap-3 text-sm text-white">
-                  <Check size={18} className="text-accent" /> {feature}
-                </li>
-              ))}
-            </ul>
-            <Button className="w-full h-14 text-lg" variant="premium">Upgrade to Premium</Button>
-          </CardContent>
-        </Card>
-
-        {/* Premium Broker */}
-        <Card className="bg-gradient-to-b from-primary/10 to-transparent border-primary/20">
-          <CardHeader className="text-center pb-2 pt-8">
-            <Zap size={28} className="text-primary mx-auto mb-2" />
-            <h3 className="text-xl font-bold text-primary mb-2">Broker Pro</h3>
-            <div className="text-4xl font-bold text-white mb-2">$79<span className="text-lg text-muted-foreground font-normal">/mo</span></div>
-          </CardHeader>
-          <CardContent className="p-8 pt-4">
-            <ul className="space-y-4 mb-8">
-              {['Verified Broker Badge', 'Create Private Chat Rooms', 'Charge Monthly Subscription Fees', 'AI Content Composition Tool', 'Advanced Follower Analytics', 'All Premium Investor Features'].map(feature => (
-                <li key={feature} className="flex items-center gap-3 text-sm text-foreground/90">
-                  <Check size={18} className="text-primary" /> {feature}
-                </li>
-              ))}
-            </ul>
-            <Button className="w-full" variant="default">Apply for Broker Pro</Button>
-          </CardContent>
-        </Card>
-
+      <div className="grid grid-cols-1 md:grid-cols-3 gap-8">
+        {plans.map((plan: any) => (
+          <Card key={plan.id} className={`glass-panel relative flex flex-col ${plan.tier === 'premium_broker' ? 'border-accent/50 shadow-[0_0_30px_rgba(251,191,36,0.15)] scale-105 z-10' : ''}`}>
+            {plan.tier === 'premium_broker' && (
+              <div className="absolute top-0 inset-x-0 h-1 bg-gradient-to-r from-accent via-yellow-200 to-accent" />
+            )}
+            
+            <CardHeader className="text-center pt-8 pb-4">
+              {plan.tier === 'premium_broker' && (
+                <Badge className="absolute -top-3 left-1/2 -translate-x-1/2 bg-accent text-black font-bold uppercase tracking-widest px-4 py-1">
+                  Elite Tier
+                </Badge>
+              )}
+              <h3 className="text-xl font-display font-bold text-white">{plan.name}</h3>
+              <div className="mt-4 flex items-baseline justify-center gap-1">
+                <span className="text-4xl font-mono font-bold text-white">${plan.price}</span>
+                <span className="text-muted-foreground font-mono">/mo</span>
+              </div>
+            </CardHeader>
+            
+            <CardContent className="flex-1 flex flex-col p-8 pt-4">
+              <ul className="space-y-4 mb-8 flex-1">
+                {plan.features.map((feature: string, i: number) => (
+                  <li key={i} className="flex items-start gap-3 text-sm text-foreground/80">
+                    <CheckCircle2 size={18} className={plan.tier.includes('premium') ? 'text-accent' : 'text-primary'} />
+                    <span>{feature}</span>
+                  </li>
+                ))}
+              </ul>
+              
+              <Button 
+                onClick={() => handleSubscribe(plan.id)}
+                disabled={plan.isCurrentPlan || subscribe.isPending}
+                className={`w-full h-12 font-bold tracking-widest ${
+                  plan.isCurrentPlan ? 'bg-white/10 text-white/50 border-0' :
+                  plan.tier === 'premium_broker' ? 'bg-accent hover:bg-accent/90 text-black shadow-lg shadow-accent/20' :
+                  'bg-primary hover:bg-primary/90 text-white shadow-lg shadow-primary/20'
+                }`}
+              >
+                {plan.isCurrentPlan ? 'CURRENT PLAN' : 'UPGRADE NOW'}
+              </Button>
+            </CardContent>
+          </Card>
+        ))}
       </div>
     </div>
   )

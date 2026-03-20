@@ -1,8 +1,8 @@
-# Workspace
+# Brokazy Global Group - Financial Ecosystem Platform
 
 ## Overview
 
-pnpm workspace monorepo using TypeScript. Each package manages its own dependencies.
+A comprehensive AI-powered investment marketplace and social trading platform built as a pnpm workspace monorepo. "Brokazy Global Group" is a full-stack Silicon Valley-grade financial product with social feed, safe investment marketplace, broker tools, AI signals, trading terminal, affiliate shopping, and wallet.
 
 ## Stack
 
@@ -10,87 +10,125 @@ pnpm workspace monorepo using TypeScript. Each package manages its own dependenc
 - **Node.js version**: 24
 - **Package manager**: pnpm
 - **TypeScript version**: 5.9
-- **API framework**: Express 5
+- **Frontend**: React + Vite + Tailwind CSS (dark financial terminal theme)
+- **Backend**: Express 5
 - **Database**: PostgreSQL + Drizzle ORM
 - **Validation**: Zod (`zod/v4`), `drizzle-zod`
-- **API codegen**: Orval (from OpenAPI spec)
-- **Build**: esbuild (CJS bundle)
+- **API codegen**: Orval (from OpenAPI spec → React Query hooks + Zod schemas)
+- **Charts**: Recharts (candlestick, area, composed charts)
+- **Animation**: Framer Motion
+
+## Core Features
+
+### 20% Mandatory Offset Engine
+Every monetary transaction across the ecosystem automatically calculates a 20% mandatory offset that accumulates as a surplus fund. Displayed prominently in:
+- Wallet page: "Surplus Offset Fund" gold card
+- Trading terminal: "OFFSET FUND 20%" in the order panel
+- Broker Dashboard: "Broker Surplus Offset" section
+
+### Frit (Fire+Hit) System
+Broker quick signal execution system with 4 action types:
+- 🔥 FIRE: Enter position
+- 🎯 HIT: Target reached
+- ⏸ HOLD: Maintain position
+- 🚪 EXIT: Close position
+Timeframes: Scalp / Intraday / Swing / Position
+
+### Safe Investment Marketplace
+- AI-filtered rumors from brokerage firms — ticker codes HIDDEN (shown as ***-ETF-A etc.)
+- 3% insurance fee on all investments
+- AI Confidence Score badges (>90 green, >80 amber, else red)
+- 20% mandatory offset applied to all investments
+
+### Broker Rankings Leaderboard
+- Full leaderboard with rank badges (🥇🥈🥉)
+- Filter by period: Weekly / Monthly / All Time
+- Sort by: Profit / Accuracy / Followers / Signals
+- Real-time rank change indicators (▲▼)
+
+### AI Signal Alarms
+- Automated alerts based on RSI, MACD, Volume Spike, Pattern Detection
+- Active pulse indicators and confidence scores
+- Live FRIT Signal Feed showing broker executions
 
 ## Structure
 
 ```text
 artifacts-monorepo/
-├── artifacts/              # Deployable applications
-│   └── api-server/         # Express API server
-├── lib/                    # Shared libraries
-│   ├── api-spec/           # OpenAPI spec + Orval codegen config
+├── artifacts/
+│   ├── api-server/         # Express 5 API (port 8080)
+│   └── brokazy/            # React+Vite frontend (port from $PORT)
+├── lib/
+│   ├── api-spec/           # OpenAPI 3.1 spec + Orval codegen
 │   ├── api-client-react/   # Generated React Query hooks
-│   ├── api-zod/            # Generated Zod schemas from OpenAPI
+│   ├── api-zod/            # Generated Zod schemas
 │   └── db/                 # Drizzle ORM schema + DB connection
-├── scripts/                # Utility scripts (single workspace package)
-│   └── src/                # Individual .ts scripts, run via `pnpm --filter @workspace/scripts run <script>`
-├── pnpm-workspace.yaml     # pnpm workspace (artifacts/*, lib/*, lib/integrations/*, scripts)
-├── tsconfig.base.json      # Shared TS options (composite, bundler resolution, es2022)
-├── tsconfig.json           # Root TS project references
-└── package.json            # Root package with hoisted devDeps
+└── scripts/                # Utility scripts
 ```
 
-## TypeScript & Composite Projects
+## Frontend Pages
 
-Every package extends `tsconfig.base.json` which sets `composite: true`. The root `tsconfig.json` lists all packages as project references. This means:
+| Route | Description |
+|-------|-------------|
+| `/` | Home Feed — social posts, FRIT signal highlights, AI Market Pulse |
+| `/marketplace` | Safe Investment Marketplace — hidden tickers, 3% insurance, AI scores |
+| `/brokers` | Broker Discovery — verified broker profiles, chat rooms |
+| `/rankings` | Global Broker Rankings — leaderboard by profit/accuracy/followers |
+| `/signals` | AI Signal Alarms + Live FRIT Feed |
+| `/trading` | Trading Terminal — candlestick charts, order placement, stop-loss required |
+| `/news` | Global Market Intelligence — categorized news with sentiment |
+| `/wallet` | Financial Center — balance, 20% Offset Fund, transactions |
+| `/broker-dashboard` | Broker Command Center — FRIT execution engine, performance charts |
+| `/subscriptions` | Subscription Plans — Free / Premium Investor / Premium Broker |
+| `/affiliate` | Affiliate Marketplace — shopping with commission tracking |
+| `/profile` | User profile |
 
-- **Always typecheck from the root** — run `pnpm run typecheck` (which runs `tsc --build --emitDeclarationOnly`). This builds the full dependency graph so that cross-package imports resolve correctly. Running `tsc` inside a single package will fail if its dependencies haven't been built yet.
-- **`emitDeclarationOnly`** — we only emit `.d.ts` files during typecheck; actual JS bundling is handled by esbuild/tsx/vite...etc, not `tsc`.
-- **Project references** — when package A depends on package B, A's `tsconfig.json` must list B in its `references` array. `tsc --build` uses this to determine build order and skip up-to-date packages.
+## API Routes
 
-## Root Scripts
+| Endpoint | Description |
+|----------|-------------|
+| `GET /api/auth/me` | Current user |
+| `GET /api/feed/posts` | Social feed |
+| `GET /api/marketplace/recommendations` | AI-filtered investment picks |
+| `POST /api/marketplace/invest` | Invest with 20% offset + 3% insurance |
+| `GET /api/brokers` | Broker listings |
+| `GET /api/brokers/dashboard` | Broker command center data |
+| `GET /api/rankings/brokers` | Broker leaderboard |
+| `GET /api/signals/ai-alarms` | AI signal alarms |
+| `POST /api/signals/ai-alarms` | Create alarm |
+| `GET /api/signals/frit` | Frit signal feed |
+| `POST /api/signals/frit` | Execute Frit signal (broker) |
+| `GET /api/trading/orders` | Trading orders + positions |
+| `POST /api/trading/orders` | Place trading order |
+| `GET /api/wallet/balance` | Balance with offset accumulation |
+| `POST /api/wallet/deposit` | Deposit funds |
+| `POST /api/wallet/withdraw` | Withdraw funds |
+| `GET /api/news` | Market news by category |
+| `POST /api/calculator/offset` | Calculate 20% mandatory offset |
+| `GET /api/subscriptions/plans` | Subscription plan list |
+| `POST /api/subscriptions/subscribe` | Subscribe to plan |
+| `GET /api/affiliate/products` | Affiliate product catalog |
 
-- `pnpm run build` — runs `typecheck` first, then recursively runs `build` in all packages that define it
-- `pnpm run typecheck` — runs `tsc --build --emitDeclarationOnly` using project references
+## Development
 
-## Packages
+```bash
+# Start API server
+pnpm --filter @workspace/api-server run dev
 
-### `artifacts/api-server` (`@workspace/api-server`)
+# Start frontend
+pnpm --filter @workspace/brokazy run dev
 
-Express 5 API server. Routes live in `src/routes/` and use `@workspace/api-zod` for request and response validation and `@workspace/db` for persistence.
+# Regenerate API client from spec
+pnpm --filter @workspace/api-spec run codegen
 
-- Entry: `src/index.ts` — reads `PORT`, starts Express
-- App setup: `src/app.ts` — mounts CORS, JSON/urlencoded parsing, routes at `/api`
-- Routes: `src/routes/index.ts` mounts sub-routers; `src/routes/health.ts` exposes `GET /health` (full path: `/api/health`)
-- Depends on: `@workspace/db`, `@workspace/api-zod`
-- `pnpm --filter @workspace/api-server run dev` — run the dev server
-- `pnpm --filter @workspace/api-server run build` — production esbuild bundle (`dist/index.cjs`)
-- Build bundles an allowlist of deps (express, cors, pg, drizzle-orm, zod, etc.) and externalizes the rest
+# Push DB schema changes
+pnpm --filter @workspace/db run push
+```
 
-### `lib/db` (`@workspace/db`)
+## Key Design Decisions
 
-Database layer using Drizzle ORM with PostgreSQL. Exports a Drizzle client instance and schema models.
-
-- `src/index.ts` — creates a `Pool` + Drizzle instance, exports schema
-- `src/schema/index.ts` — barrel re-export of all models
-- `src/schema/<modelname>.ts` — table definitions with `drizzle-zod` insert schemas (no models definitions exist right now)
-- `drizzle.config.ts` — Drizzle Kit config (requires `DATABASE_URL`, automatically provided by Replit)
-- Exports: `.` (pool, db, schema), `./schema` (schema only)
-
-Production migrations are handled by Replit when publishing. In development, we just use `pnpm --filter @workspace/db run push`, and we fallback to `pnpm --filter @workspace/db run push-force`.
-
-### `lib/api-spec` (`@workspace/api-spec`)
-
-Owns the OpenAPI 3.1 spec (`openapi.yaml`) and the Orval config (`orval.config.ts`). Running codegen produces output into two sibling packages:
-
-1. `lib/api-client-react/src/generated/` — React Query hooks + fetch client
-2. `lib/api-zod/src/generated/` — Zod schemas
-
-Run codegen: `pnpm --filter @workspace/api-spec run codegen`
-
-### `lib/api-zod` (`@workspace/api-zod`)
-
-Generated Zod schemas from the OpenAPI spec (e.g. `HealthCheckResponse`). Used by `api-server` for response validation.
-
-### `lib/api-client-react` (`@workspace/api-client-react`)
-
-Generated React Query hooks and fetch client from the OpenAPI spec (e.g. `useHealthCheck`, `healthCheck`).
-
-### `scripts` (`@workspace/scripts`)
-
-Utility scripts package. Each script is a `.ts` file in `src/` with a corresponding npm script in `package.json`. Run scripts via `pnpm --filter @workspace/scripts run <script>`. Scripts can import any workspace package (e.g., `@workspace/db`) by adding it as a dependency in `scripts/package.json`.
+- **DEMO_USER_ID = 1**: All routes operate on demo user (no auth required for MVP)
+- **20% Offset**: Applied at calculator layer (`calculateOffset()` in calculator.ts) and displayed transparently in every transaction
+- **Hidden tickers**: Marketplace recommendations show obfuscated codes (***-ETF-A) until investment confirmed — prevents market manipulation
+- **Stop-loss required**: All trading orders require stop-loss to be set (financial safety)
+- **Route ordering**: `brokerDashboardRouter` mounted BEFORE `brokersRouter` to prevent `/brokers/:id` catching `/brokers/dashboard`

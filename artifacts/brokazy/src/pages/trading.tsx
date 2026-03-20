@@ -1,196 +1,237 @@
 import { useState } from "react"
-import { useGetMarketData, useGetTradingOrders, useCreateTradingOrder } from "@workspace/api-client-react"
-import { Card, CardHeader, CardContent, Button, Input, Label, Badge } from "@/components/ui"
-import { ArrowUpRight, ArrowDownRight, Activity, Crosshair } from "lucide-react"
+import { useGetMarketData, useCreateTradingOrder, useGetTradingOrders } from "@workspace/api-client-react"
+import { Card, CardContent, CardHeader, Button, Input, Badge, Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui"
+import { LineChart as ChartIcon, Activity, TrendingUp, TrendingDown, Crosshair, AlertCircle, ArrowUp, ArrowDown } from "lucide-react"
+import { cn } from "@/lib/utils"
+import { ComposedChart, Bar, ResponsiveContainer, XAxis, YAxis, CartesianGrid, Tooltip } from "recharts"
 
 export default function TradingPage() {
   const { data: marketData } = useGetMarketData()
-  const { data: ordersData, refetch } = useGetTradingOrders()
+  const { data: orderData } = useGetTradingOrders()
   const createOrder = useCreateTradingOrder()
 
-  const [symbol, setSymbol] = useState("")
-  const [orderType, setOrderType] = useState<"buy"|"sell">("buy")
-  const [quantity, setQuantity] = useState("")
-  const [stopLoss, setStopLoss] = useState("")
-  const [broker, setBroker] = useState("TD Ameritrade")
+  const [orderForm, setOrderForm] = useState({
+    symbol: "NVDA", orderType: "buy", orderMode: "market", quantity: "10", limitPrice: "", stopLoss: "", brokerFirm: "Interactive Brokers"
+  })
 
-  const market = marketData?.data || [
-    { symbol: "AAPL", price: 175.43, change: 1.2, changePercent: 0.68, volume: 45000000 },
-    { symbol: "MSFT", price: 338.11, change: -2.4, changePercent: -0.70, volume: 22000000 },
-    { symbol: "NVDA", price: 462.99, change: 15.2, changePercent: 3.40, volume: 65000000 },
-    { symbol: "TSLA", price: 215.49, change: -5.1, changePercent: -2.30, volume: 110000000 },
-  ]
+  // Simulated candlestick data using a Bar chart trick
+  const chartData = Array.from({length: 40}).map((_, i) => {
+    const base = 800 + Math.random() * 100
+    const open = base + Math.random() * 20 - 10
+    const close = base + Math.random() * 20 - 10
+    return {
+      time: `10:${i < 10 ? '0'+i : i}`,
+      open, close,
+      high: Math.max(open, close) + Math.random() * 5,
+      low: Math.min(open, close) - Math.random() * 5,
+      // For simplified rendering: just plot the range
+      range: [Math.min(open, close), Math.max(open, close)],
+      isUp: close > open
+    }
+  })
 
-  const positions = ordersData?.positions || []
+  // Custom shape for candlestick body
+  const CustomCandle = (props: any) => {
+    const { x, y, width, height, isUp } = props;
+    const color = isUp ? 'hsl(var(--success))' : 'hsl(var(--destructive))';
+    return <rect x={x} y={y} width={width} height={Math.max(height, 2)} fill={color} rx={2} />;
+  }
 
-  const handleTrade = async (e: React.FormEvent) => {
-    e.preventDefault()
-    if (!symbol || !quantity || !stopLoss) return
-
+  const handleOrder = async () => {
+    if (!orderForm.stopLoss) return // Enforced
     try {
       await createOrder.mutateAsync({
         data: {
-          symbol: symbol.toUpperCase(),
-          orderType,
-          orderMode: "market",
-          quantity: Number(quantity),
-          stopLoss: Number(stopLoss),
-          brokerFirm: broker
+          symbol: orderForm.symbol,
+          orderType: orderForm.orderType as any,
+          orderMode: orderForm.orderMode as any,
+          quantity: Number(orderForm.quantity),
+          limitPrice: Number(orderForm.limitPrice) || undefined,
+          stopLoss: Number(orderForm.stopLoss),
+          brokerFirm: orderForm.brokerFirm
         }
       })
-      setSymbol("")
-      setQuantity("")
-      setStopLoss("")
-      refetch()
-      alert("Order placed successfully")
-    } catch (err) {
-      console.error(err)
+      setOrderForm({...orderForm, quantity: "", limitPrice: "", stopLoss: ""})
+    } catch (e) {
+      console.error(e)
     }
   }
 
-  return (
-    <div className="grid grid-cols-1 xl:grid-cols-3 gap-8 pb-20">
-      
-      {/* Left Col: Market Data & Positions */}
-      <div className="xl:col-span-2 space-y-8">
-        <Card>
-          <CardHeader>
-            <div className="flex items-center gap-2">
-              <Activity className="text-primary" />
-              <h3 className="font-display font-semibold text-lg">Market Overview</h3>
-            </div>
-          </CardHeader>
-          <CardContent>
-            <div className="overflow-x-auto">
-              <table className="w-full text-sm text-left">
-                <thead className="text-xs text-muted-foreground uppercase bg-black/20">
-                  <tr>
-                    <th className="px-4 py-3 rounded-tl-lg">Symbol</th>
-                    <th className="px-4 py-3">Price</th>
-                    <th className="px-4 py-3">24h Change</th>
-                    <th className="px-4 py-3 rounded-tr-lg">Volume</th>
-                  </tr>
-                </thead>
-                <tbody>
-                  {market.map((item) => (
-                    <tr key={item.symbol} className="border-b border-white/5 hover:bg-white/5 cursor-pointer transition-colors" onClick={() => setSymbol(item.symbol)}>
-                      <td className="px-4 py-4 font-bold text-white">{item.symbol}</td>
-                      <td className="px-4 py-4">${item.price.toFixed(2)}</td>
-                      <td className={`px-4 py-4 font-medium flex items-center gap-1 ${item.change >= 0 ? 'text-success' : 'text-destructive'}`}>
-                        {item.change >= 0 ? <ArrowUpRight size={16} /> : <ArrowDownRight size={16} />}
-                        {Math.abs(item.changePercent).toFixed(2)}%
-                      </td>
-                      <td className="px-4 py-4 text-muted-foreground">{(item.volume / 1000000).toFixed(1)}M</td>
-                    </tr>
-                  ))}
-                </tbody>
-              </table>
-            </div>
-          </CardContent>
-        </Card>
+  const estPrice = 875.39 // Mock current price
+  const totalValue = Number(orderForm.quantity || 0) * estPrice
+  const offsetAmount = totalValue * 0.20
 
-        {positions.length > 0 && (
-          <Card>
+  return (
+    <div className="space-y-6 pb-20">
+      <div className="flex items-center gap-3 mb-4">
+        <ChartIcon className="text-primary" size={28} />
+        <h1 className="text-2xl font-display font-bold text-white">Trading Terminal</h1>
+      </div>
+
+      <div className="grid grid-cols-1 lg:grid-cols-12 gap-6">
+        
+        {/* Main Chart Area */}
+        <div className="lg:col-span-8 xl:col-span-9 space-y-6">
+          <Card className="glass-panel border-white/5 bg-black/40">
+            <CardHeader className="flex flex-row items-center justify-between pb-2">
+              <div className="flex items-center gap-4">
+                <h2 className="text-3xl font-display font-bold text-white tracking-tight">{orderForm.symbol}</h2>
+                <div className="flex flex-col">
+                  <span className="text-2xl font-mono font-bold text-white">$875.39</span>
+                  <span className="text-success text-sm font-mono flex items-center"><TrendingUp size={14} className="mr-1"/> +2.59%</span>
+                </div>
+              </div>
+              <div className="flex gap-2">
+                {['1D', '1W', '1M', '3M', '1Y'].map(t => (
+                  <Button key={t} variant="ghost" size="sm" className="text-xs font-mono">{t}</Button>
+                ))}
+              </div>
+            </CardHeader>
+            <CardContent className="h-[500px] p-0 px-2 pb-6">
+              <ResponsiveContainer width="100%" height="100%">
+                <ComposedChart data={chartData}>
+                  <CartesianGrid strokeDasharray="3 3" stroke="hsl(var(--border))" vertical={false} />
+                  <XAxis dataKey="time" stroke="hsl(var(--muted-foreground))" tick={{fontSize: 10, fontFamily: 'monospace'}} />
+                  <YAxis domain={['auto', 'auto']} stroke="hsl(var(--muted-foreground))" tick={{fontSize: 10, fontFamily: 'monospace'}} orientation="right" />
+                  <Tooltip contentStyle={{ backgroundColor: '#111827', borderColor: '#334155' }} />
+                  {/* Simplified candlestick via Bar */}
+                  <Bar dataKey="range" shape={<CustomCandle />} />
+                </ComposedChart>
+              </ResponsiveContainer>
+            </CardContent>
+          </Card>
+
+          <Card className="glass-panel">
             <CardHeader>
               <h3 className="font-display font-semibold text-lg">Active Positions</h3>
             </CardHeader>
             <CardContent>
-              {/* Positions table would go here - simplified for demo */}
+              <table className="w-full text-sm">
+                <thead className="text-xs text-muted-foreground uppercase bg-white/5 font-mono">
+                  <tr>
+                    <th className="p-3 text-left">Symbol</th>
+                    <th className="p-3 text-right">Qty</th>
+                    <th className="p-3 text-right">Avg Cost</th>
+                    <th className="p-3 text-right">Last</th>
+                    <th className="p-3 text-right">Gain/Loss</th>
+                  </tr>
+                </thead>
+                <tbody className="divide-y divide-white/5 font-mono">
+                  {(orderData?.positions || []).map((pos, i) => (
+                    <tr key={i} className="hover:bg-white/5">
+                      <td className="p-3 font-bold text-white">{pos.symbol}</td>
+                      <td className="p-3 text-right">{pos.quantity}</td>
+                      <td className="p-3 text-right">${pos.avgCost.toFixed(2)}</td>
+                      <td className="p-3 text-right">${pos.currentPrice.toFixed(2)}</td>
+                      <td className={`p-3 text-right font-bold ${pos.gainLoss >= 0 ? 'text-success' : 'text-destructive'}`}>
+                        {pos.gainLoss >= 0 ? '+' : ''}{pos.gainLossPercent.toFixed(2)}%
+                      </td>
+                    </tr>
+                  ))}
+                  {(!orderData?.positions || orderData.positions.length === 0) && (
+                    <tr><td colSpan={5} className="p-8 text-center text-muted-foreground">No active positions</td></tr>
+                  )}
+                </tbody>
+              </table>
             </CardContent>
           </Card>
-        )}
-      </div>
+        </div>
 
-      {/* Right Col: Order Entry */}
-      <div>
-        <Card className="sticky top-24 border-primary/20 shadow-[0_0_30px_rgba(59,130,246,0.1)]">
-          <CardHeader className="border-b border-white/10 pb-4">
-            <h3 className="font-display font-semibold text-xl">Place Order</h3>
-          </CardHeader>
-          <CardContent className="pt-6">
-            <form onSubmit={handleTrade} className="space-y-5">
+        {/* Order Panel */}
+        <div className="lg:col-span-4 xl:col-span-3 space-y-6">
+          <Card className="glass-panel border-t-4 border-t-primary shadow-2xl">
+            <CardHeader className="pb-4">
+              <h3 className="font-display font-bold text-xl uppercase tracking-widest text-center">Place Order</h3>
+            </CardHeader>
+            <CardContent className="space-y-5">
               
-              <div className="flex gap-2 p-1 bg-black/30 rounded-xl border border-white/10">
-                <button
-                  type="button"
-                  onClick={() => setOrderType("buy")}
-                  className={`flex-1 py-2 text-sm font-bold rounded-lg transition-colors ${orderType === 'buy' ? 'bg-success text-white' : 'text-muted-foreground hover:text-white'}`}
-                >
-                  BUY
-                </button>
-                <button
-                  type="button"
-                  onClick={() => setOrderType("sell")}
-                  className={`flex-1 py-2 text-sm font-bold rounded-lg transition-colors ${orderType === 'sell' ? 'bg-destructive text-white' : 'text-muted-foreground hover:text-white'}`}
-                >
-                  SELL
-                </button>
+              <div className="flex bg-black/40 p-1 rounded-lg border border-white/5">
+                <button 
+                  className={cn("flex-1 py-2 text-sm font-bold rounded-md transition-colors", orderForm.orderType === 'buy' ? "bg-success text-white shadow-lg" : "text-muted-foreground")}
+                  onClick={() => setOrderForm({...orderForm, orderType: 'buy'})}
+                >BUY</button>
+                <button 
+                  className={cn("flex-1 py-2 text-sm font-bold rounded-md transition-colors", orderForm.orderType === 'sell' ? "bg-destructive text-white shadow-lg" : "text-muted-foreground")}
+                  onClick={() => setOrderForm({...orderForm, orderType: 'sell'})}
+                >SELL</button>
               </div>
 
-              <div className="space-y-2">
-                <Label>Symbol</Label>
-                <Input 
-                  placeholder="e.g. AAPL" 
-                  value={symbol}
-                  onChange={(e) => setSymbol(e.target.value.toUpperCase())}
-                  className="font-mono uppercase text-lg"
-                />
-              </div>
+              <div className="space-y-4">
+                <div className="space-y-1.5">
+                  <label className="text-xs font-mono text-muted-foreground uppercase">Symbol</label>
+                  <Input className="bg-black/40 font-mono text-lg font-bold border-white/10" value={orderForm.symbol} onChange={e=>setOrderForm({...orderForm, symbol: e.target.value.toUpperCase()})} />
+                </div>
+                
+                <div className="grid grid-cols-2 gap-3">
+                  <div className="space-y-1.5">
+                    <label className="text-xs font-mono text-muted-foreground uppercase">Type</label>
+                    <Select value={orderForm.orderMode} onValueChange={v => setOrderForm({...orderForm, orderMode: v})}>
+                      <SelectTrigger className="bg-black/40 font-mono border-white/10"><SelectValue/></SelectTrigger>
+                      <SelectContent className="bg-card border-white/10">
+                        <SelectItem value="market">Market</SelectItem>
+                        <SelectItem value="limit">Limit</SelectItem>
+                      </SelectContent>
+                    </Select>
+                  </div>
+                  <div className="space-y-1.5">
+                    <label className="text-xs font-mono text-muted-foreground uppercase">Quantity</label>
+                    <Input type="number" className="bg-black/40 font-mono border-white/10" value={orderForm.quantity} onChange={e=>setOrderForm({...orderForm, quantity: e.target.value})} />
+                  </div>
+                </div>
 
-              <div className="space-y-2">
-                <Label>Quantity (Shares)</Label>
-                <Input 
-                  type="number" 
-                  placeholder="0" 
-                  value={quantity}
-                  onChange={(e) => setQuantity(e.target.value)}
-                />
-              </div>
+                {orderForm.orderMode === 'limit' && (
+                  <div className="space-y-1.5">
+                    <label className="text-xs font-mono text-muted-foreground uppercase">Limit Price</label>
+                    <Input type="number" className="bg-black/40 font-mono border-white/10" value={orderForm.limitPrice} onChange={e=>setOrderForm({...orderForm, limitPrice: e.target.value})} />
+                  </div>
+                )}
 
-              <div className="space-y-2 relative">
-                <Label className="flex justify-between">
-                  <span>Stop Loss Price</span>
-                  <span className="text-destructive text-xs font-bold uppercase">Required</span>
-                </Label>
-                <div className="relative">
+                <div className="space-y-1.5 relative">
+                  <label className={cn("text-xs font-mono uppercase flex items-center gap-1", !orderForm.stopLoss ? "text-destructive" : "text-muted-foreground")}>
+                    Stop Loss <span className="text-destructive">*</span>
+                  </label>
                   <Input 
                     type="number" 
-                    placeholder="0.00" 
-                    value={stopLoss}
-                    onChange={(e) => setStopLoss(e.target.value)}
-                    className="pl-8 border-destructive/50 focus-visible:ring-destructive"
+                    className={cn("bg-black/40 font-mono transition-colors", !orderForm.stopLoss ? "border-destructive/50 focus:ring-destructive/20" : "border-white/10")} 
+                    value={orderForm.stopLoss} 
+                    onChange={e=>setOrderForm({...orderForm, stopLoss: e.target.value})} 
                   />
-                  <Crosshair className="absolute left-2.5 top-3.5 text-muted-foreground" size={16} />
+                  {!orderForm.stopLoss && <p className="text-[10px] text-destructive absolute -bottom-4">Required for risk management.</p>}
                 </div>
-                <p className="text-[10px] text-muted-foreground">Brokazy mandates a stop-loss on all un-insured free trades to protect user capital.</p>
               </div>
 
-              <div className="space-y-2">
-                <Label>Route via Broker</Label>
-                <select 
-                  className="w-full h-12 rounded-xl border border-white/10 bg-black/20 px-4 text-sm text-foreground focus-visible:ring-2 focus-visible:ring-primary outline-none"
-                  value={broker}
-                  onChange={(e) => setBroker(e.target.value)}
-                >
-                  <option value="TD Ameritrade">TD Ameritrade</option>
-                  <option value="Fidelity">Fidelity</option>
-                  <option value="Interactive Brokers">Interactive Brokers</option>
-                </select>
+              <div className="pt-4 border-t border-white/5 space-y-3">
+                <div className="p-3 bg-accent/10 border border-accent/20 rounded-lg">
+                  <div className="flex justify-between items-center text-xs text-accent font-bold uppercase tracking-widest mb-1">
+                    <span className="flex items-center gap-1"><Crosshair size={12}/> Offset Fund</span>
+                    <span>20%</span>
+                  </div>
+                  <div className="flex justify-between items-center font-mono">
+                    <span className="text-muted-foreground text-xs">Allocation</span>
+                    <span className="text-accent">+${offsetAmount.toFixed(2)}</span>
+                  </div>
+                </div>
+                
+                <div className="flex justify-between items-center text-sm font-mono pt-2">
+                  <span className="text-muted-foreground">Est. Total</span>
+                  <span className="text-white font-bold text-lg">${totalValue.toFixed(2)}</span>
+                </div>
               </div>
 
               <Button 
-                type="submit" 
-                className="w-full mt-4 h-14 text-lg"
-                variant={orderType === 'buy' ? 'default' : 'destructive'}
-                disabled={!symbol || !quantity || !stopLoss || createOrder.isPending}
+                onClick={handleOrder}
+                disabled={!orderForm.stopLoss || !orderForm.quantity || createOrder.isPending}
+                className={cn("w-full h-12 font-bold tracking-widest text-white shadow-xl", 
+                  orderForm.orderType === 'buy' ? "bg-success hover:bg-success/90 shadow-success/20" : "bg-destructive hover:bg-destructive/90 shadow-destructive/20"
+                )}
               >
-                {createOrder.isPending ? "Processing..." : `Submit ${orderType.toUpperCase()} Order`}
+                SUBMIT {orderForm.orderType.toUpperCase()}
               </Button>
-            </form>
-          </CardContent>
-        </Card>
-      </div>
+            </CardContent>
+          </Card>
+        </div>
 
+      </div>
     </div>
   )
 }

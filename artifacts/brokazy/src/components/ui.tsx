@@ -159,4 +159,156 @@ function Modal({ isOpen, onClose, title, children, className }: ModalProps) {
   )
 }
 
-export { Button, Card, CardHeader, CardTitle, CardContent, Input, Label, Badge, Modal }
+// --- DIALOG (alias for Modal with compound components) ---
+interface DialogProps {
+  open: boolean
+  onOpenChange: (open: boolean) => void
+  children: React.ReactNode
+}
+
+function Dialog({ open, onOpenChange, children }: DialogProps) {
+  return (
+    <AnimatePresence>
+      {open && (
+        <>
+          <motion.div
+            initial={{ opacity: 0 }}
+            animate={{ opacity: 1 }}
+            exit={{ opacity: 0 }}
+            onClick={() => onOpenChange(false)}
+            className="fixed inset-0 z-50 bg-black/60 backdrop-blur-sm"
+          />
+          <div className="fixed inset-0 z-50 flex items-center justify-center p-4 pointer-events-none">
+            {children}
+          </div>
+        </>
+      )}
+    </AnimatePresence>
+  )
+}
+
+interface DialogContentProps extends React.HTMLAttributes<HTMLDivElement> {
+  children: React.ReactNode
+}
+
+function DialogContent({ children, className, ...props }: DialogContentProps) {
+  return (
+    <motion.div
+      initial={{ opacity: 0, scale: 0.95, y: 20 }}
+      animate={{ opacity: 1, scale: 1, y: 0 }}
+      exit={{ opacity: 0, scale: 0.95, y: 20 }}
+      className={cn("glass-panel w-full max-w-lg rounded-2xl pointer-events-auto overflow-hidden border border-white/10", className)}
+      {...(props as any)}
+    >
+      {children}
+    </motion.div>
+  )
+}
+
+function DialogHeader({ children, className, ...props }: React.HTMLAttributes<HTMLDivElement>) {
+  return (
+    <div className={cn("flex flex-col space-y-1.5 p-6 border-b border-white/10", className)} {...props}>
+      {children}
+    </div>
+  )
+}
+
+function DialogTitle({ children, className, ...props }: React.HTMLAttributes<HTMLHeadingElement>) {
+  return (
+    <h2 className={cn("text-xl font-display font-semibold leading-none tracking-tight text-white", className)} {...props}>
+      {children}
+    </h2>
+  )
+}
+
+// --- SELECT (compound pattern) ---
+interface SelectContextType {
+  value: string
+  onValueChange: (val: string) => void
+  open: boolean
+  setOpen: (open: boolean) => void
+}
+const SelectContext = React.createContext<SelectContextType>({ value: "", onValueChange: () => {}, open: false, setOpen: () => {} })
+
+interface SelectRootProps {
+  value?: string
+  defaultValue?: string
+  onValueChange?: (val: string) => void
+  children: React.ReactNode
+}
+
+function Select({ value = "", defaultValue = "", onValueChange = () => {}, children }: SelectRootProps) {
+  const [internalValue, setInternalValue] = React.useState(defaultValue || value)
+  const [open, setOpen] = React.useState(false)
+  const current = value !== undefined ? value : internalValue
+  const handleChange = (val: string) => {
+    setInternalValue(val)
+    onValueChange(val)
+    setOpen(false)
+  }
+  return (
+    <SelectContext.Provider value={{ value: current, onValueChange: handleChange, open, setOpen }}>
+      <div className="relative">{children}</div>
+    </SelectContext.Provider>
+  )
+}
+
+function SelectTrigger({ className, children, ...props }: React.HTMLAttributes<HTMLButtonElement>) {
+  const { open, setOpen } = React.useContext(SelectContext)
+  return (
+    <button
+      type="button"
+      onClick={() => setOpen(!open)}
+      className={cn("flex h-12 w-full items-center justify-between rounded-xl border border-white/10 bg-black/20 px-4 py-2 text-sm text-foreground transition-colors hover:border-white/20 focus:outline-none focus:ring-2 focus:ring-primary", className)}
+      {...props}
+    >
+      {children}
+      <svg className={cn("h-4 w-4 opacity-50 transition-transform", open && "rotate-180")} fill="none" viewBox="0 0 24 24" stroke="currentColor"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M19 9l-7 7-7-7" /></svg>
+    </button>
+  )
+}
+
+function SelectValue({ placeholder }: { placeholder?: string }) {
+  const { value } = React.useContext(SelectContext)
+  return <span className={value ? "text-foreground" : "text-muted-foreground"}>{value || placeholder}</span>
+}
+
+function SelectContent({ className, children, ...props }: React.HTMLAttributes<HTMLDivElement>) {
+  const { open } = React.useContext(SelectContext)
+  if (!open) return null
+  return (
+    <div className={cn("absolute z-50 mt-1 w-full rounded-xl border border-white/10 bg-card/95 backdrop-blur-xl shadow-xl overflow-hidden", className)} {...props}>
+      {children}
+    </div>
+  )
+}
+
+interface SelectItemProps extends React.HTMLAttributes<HTMLDivElement> {
+  value: string
+}
+function SelectItem({ className, children, value, ...props }: SelectItemProps) {
+  const ctx = React.useContext(SelectContext)
+  return (
+    <div
+      className={cn("relative flex cursor-pointer select-none items-center px-4 py-2.5 text-sm outline-none hover:bg-white/10 transition-colors", ctx.value === value && "bg-primary/20 text-primary", className)}
+      onClick={() => ctx.onValueChange(value)}
+      {...props}
+    >
+      {children}
+    </div>
+  )
+}
+
+// --- SLIDER ---
+interface SliderProps extends React.InputHTMLAttributes<HTMLInputElement> {}
+const Slider = React.forwardRef<HTMLInputElement, SliderProps>(({ className, ...props }, ref) => (
+  <input
+    type="range"
+    ref={ref}
+    className={cn("w-full h-2 bg-white/10 rounded-full appearance-none cursor-pointer accent-primary", className)}
+    {...props}
+  />
+))
+Slider.displayName = "Slider"
+
+export { Button, Card, CardHeader, CardTitle, CardContent, Input, Label, Badge, Modal, Dialog, DialogContent, DialogHeader, DialogTitle, Select, SelectTrigger, SelectValue, SelectContent, SelectItem, Slider }

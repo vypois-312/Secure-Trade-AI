@@ -1,18 +1,22 @@
 packages:
-  "framer-motion": "For stunning premium page transitions and micro-interactions"
-  "recharts": "For the trading and marketplace interactive charts"
-  "date-fns": "For formatting transaction and post dates"
-  "clsx": "Utility for constructing className strings conditionally"
-  "tailwind-merge": "Utility for merging tailwind classes without style conflicts"
+  "framer-motion": "Animations and page transitions"
+  "recharts": "Financial charts and data visualization"
+  "date-fns": "Date formatting"
+  "lucide-react": "Icons"
+  "clsx": "Class merging"
+  "tailwind-merge": "Tailwind class merging"
 
 images:
-  - path: "artifacts/brokazy/public/images/hero-bg.png"
-    description: "Dark premium financial background with deep navy and electric blue glowing grid lines and abstract abstract stock market waves, subtle depth, cinematic lighting"
-    aspect_ratio: "16:9"
-  - path: "artifacts/brokazy/public/images/premium-badge.png"
-    description: "A luxurious 3D gold and amber glowing shield emblem, isolated on a transparent background, high-end financial logo aesthetic"
+  - path: "artifacts/brokazy/public/images/logo.png"
+    description: "A premium, Silicon Valley style tech financial logo mark for 'Brokazy Global Group', neon electric blue and gold elements on extremely dark navy background, sleek, modern, abstract."
     aspect_ratio: "1:1"
+  - path: "artifacts/brokazy/public/images/premium-badge.png"
+    description: "A glowing gold and amber premium membership badge shield icon for a financial app, high quality, dark background."
+    aspect_ratio: "1:1"
+  - path: "artifacts/brokazy/public/images/hero-news.png"
+    description: "A dramatic, cinematic wide shot of a futuristic financial trading floor with glowing neon graphs and abstract data streams, dark moody atmosphere."
+    aspect_ratio: "16:9"
 
 notes:
-  - Application uses the generated TanStack Query hooks from @workspace/api-client-react
-  - Dark financial theme with custom UI components (bypassing basic shadcn for a more premium look)
+  - Backend API provides TanStack Query hooks via @workspace/api-client-react
+  - Incorporating 20% Mandatory Offset engine in all transactional views

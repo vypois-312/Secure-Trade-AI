@@ -1,8 +1,8 @@
 openapi: 3.1.0
 info:
   title: Api
-  version: 0.1.0
-  description: Brokazy AI Investment Marketplace API
+  version: 0.2.0
+  description: Brokazy Global Group - Financial Ecosystem API
 servers:
   - url: /api
     description: Base API path
@@ -29,6 +29,14 @@ tags:
     description: Affiliate marketplace
   - name: chat
     description: Private chat rooms
+  - name: rankings
+    description: Broker rankings
+  - name: signals
+    description: AI signal alarms and Frit system
+  - name: news
+    description: Market news
+  - name: calculator
+    description: Financial calculation engine
 
 paths:
   /healthz:
@@ -222,6 +230,19 @@ paths:
               schema:
                 $ref: "#/components/schemas/BrokerProfile"
 
+  /brokers/dashboard:
+    get:
+      operationId: getBrokerDashboard
+      tags: [brokers]
+      summary: Get broker's own dashboard metrics
+      responses:
+        "200":
+          description: Broker dashboard data
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/BrokerDashboard"
+
   /brokers/rooms:
     get:
       operationId: getChatRooms
@@ -272,6 +293,99 @@ paths:
             application/json:
               schema:
                 $ref: "#/components/schemas/MessagesResponse"
+
+  /rankings/brokers:
+    get:
+      operationId: getBrokerRankings
+      tags: [rankings]
+      summary: Get broker leaderboard
+      parameters:
+        - in: query
+          name: period
+          schema:
+            type: string
+            enum: [weekly, monthly, alltime]
+            default: monthly
+        - in: query
+          name: category
+          schema:
+            type: string
+            enum: [profit, accuracy, followers, signals]
+            default: profit
+      responses:
+        "200":
+          description: Broker rankings
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/BrokerRankingsResponse"
+
+  /signals/ai-alarms:
+    get:
+      operationId: getAiSignalAlarms
+      tags: [signals]
+      summary: Get AI signal alarms
+      parameters:
+        - in: query
+          name: status
+          schema:
+            type: string
+            enum: [active, triggered, expired, all]
+            default: active
+      responses:
+        "200":
+          description: AI signal alarms
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/AiSignalAlarmsResponse"
+    post:
+      operationId: createAiSignalAlarm
+      tags: [signals]
+      summary: Create an AI signal alarm
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/CreateAiSignalAlarmRequest"
+      responses:
+        "201":
+          description: Created alarm
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/AiSignalAlarm"
+
+  /signals/frit:
+    get:
+      operationId: getFritSignals
+      tags: [signals]
+      summary: Get Frit (Fire+Hit) signals
+      responses:
+        "200":
+          description: Frit signals
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/FritSignalsResponse"
+    post:
+      operationId: executeFritSignal
+      tags: [signals]
+      summary: Execute a Frit signal (broker only)
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/ExecuteFritRequest"
+      responses:
+        "201":
+          description: Executed Frit signal
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/FritSignal"
 
   /trading/orders:
     get:
@@ -398,6 +512,50 @@ paths:
               schema:
                 $ref: "#/components/schemas/TransactionsResponse"
 
+  /calculator/offset:
+    post:
+      operationId: calculateOffset
+      tags: [calculator]
+      summary: Calculate 20% mandatory offset on any amount
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/OffsetCalculationRequest"
+      responses:
+        "200":
+          description: Offset calculation result
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/OffsetCalculationResult"
+
+  /news:
+    get:
+      operationId: getNews
+      tags: [news]
+      summary: Get market news
+      parameters:
+        - in: query
+          name: category
+          schema:
+            type: string
+            enum: [all, stocks, crypto, etf, macro, earnings, ipo]
+            default: all
+        - in: query
+          name: page
+          schema:
+            type: integer
+            default: 1
+      responses:
+        "200":
+          description: News articles
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/NewsResponse"
+
   /subscriptions/plans:
     get:
       operationId: getSubscriptionPlans
@@ -460,8 +618,7 @@ components:
       properties:
         status:
           type: string
-      required:
-        - status
+      required: [status]
 
     User:
       type: object
@@ -489,16 +646,7 @@ components:
           enum: [free, premium_user, premium_broker]
         createdAt:
           type: string
-      required:
-        - id
-        - username
-        - email
-        - displayName
-        - role
-        - isPremium
-        - walletBalance
-        - subscriptionTier
-        - createdAt
+      required: [id, username, email, displayName, role, isPremium, walletBalance, subscriptionTier, createdAt]
 
     UpdateProfileRequest:
       type: object
@@ -538,16 +686,7 @@ components:
           type: boolean
         createdAt:
           type: string
-      required:
-        - id
-        - authorId
-        - authorName
-        - authorRole
-        - content
-        - likes
-        - comments
-        - isLiked
-        - createdAt
+      required: [id, authorId, authorName, authorRole, content, likes, comments, isLiked, createdAt]
 
     PostsResponse:
       type: object
@@ -560,10 +699,7 @@ components:
           type: integer
         page:
           type: integer
-      required:
-        - posts
-        - total
-        - page
+      required: [posts, total, page]
 
     CreatePostRequest:
       type: object
@@ -574,8 +710,7 @@ components:
           type: string
         ticker:
           type: string
-      required:
-        - content
+      required: [content]
 
     LikeResponse:
       type: object
@@ -584,9 +719,7 @@ components:
           type: boolean
         likes:
           type: integer
-      required:
-        - liked
-        - likes
+      required: [liked, likes]
 
     Recommendation:
       type: object
@@ -628,22 +761,7 @@ components:
         status:
           type: string
           enum: [upcoming, active, closed]
-      required:
-        - id
-        - type
-        - hiddenCode
-        - description
-        - expectedReturn
-        - riskLevel
-        - insuranceFeePercent
-        - minInvestment
-        - maxInvestment
-        - tradeDate
-        - isGuaranteed
-        - aiConfidenceScore
-        - chartData
-        - sourceFirms
-        - status
+      required: [id, type, hiddenCode, description, expectedReturn, riskLevel, insuranceFeePercent, minInvestment, maxInvestment, tradeDate, isGuaranteed, aiConfidenceScore, chartData, sourceFirms, status]
 
     ChartPoint:
       type: object
@@ -654,10 +772,7 @@ components:
           type: number
         volume:
           type: integer
-      required:
-        - date
-        - value
-        - volume
+      required: [date, value, volume]
 
     RecommendationsResponse:
       type: object
@@ -666,8 +781,7 @@ components:
           type: array
           items:
             $ref: "#/components/schemas/Recommendation"
-      required:
-        - recommendations
+      required: [recommendations]
 
     InvestRequest:
       type: object
@@ -678,10 +792,7 @@ components:
           type: number
         payInsuranceFee:
           type: boolean
-      required:
-        - recommendationId
-        - amount
-        - payInsuranceFee
+      required: [recommendationId, amount, payInsuranceFee]
 
     InvestmentResult:
       type: object
@@ -694,19 +805,15 @@ components:
           type: number
         insuranceFee:
           type: number
+        offsetAmount:
+          type: number
         totalDeducted:
           type: number
         newBalance:
           type: number
         message:
           type: string
-      required:
-        - success
-        - amount
-        - insuranceFee
-        - totalDeducted
-        - newBalance
-        - message
+      required: [success, amount, insuranceFee, offsetAmount, totalDeducted, newBalance, message]
 
     Investment:
       type: object
@@ -734,18 +841,7 @@ components:
           enum: [active, completed, insured]
         investedAt:
           type: string
-      required:
-        - id
-        - recommendationId
-        - ticker
-        - description
-        - amount
-        - insuranceFee
-        - currentValue
-        - gainLoss
-        - gainLossPercent
-        - status
-        - investedAt
+      required: [id, recommendationId, ticker, description, amount, insuranceFee, currentValue, gainLoss, gainLossPercent, status, investedAt]
 
     InvestmentsResponse:
       type: object
@@ -760,11 +856,7 @@ components:
           type: number
         totalGainLoss:
           type: number
-      required:
-        - investments
-        - totalInvested
-        - totalCurrentValue
-        - totalGainLoss
+      required: [investments, totalInvested, totalCurrentValue, totalGainLoss]
 
     BrokerProfile:
       type: object
@@ -800,19 +892,34 @@ components:
           type: array
           items:
             $ref: "#/components/schemas/ChatRoom"
-      required:
-        - id
-        - userId
-        - displayName
-        - firm
-        - certificationNumber
-        - specialization
-        - rating
-        - totalFollowers
-        - successRate
-        - isVerified
-        - bio
-        - chatRooms
+      required: [id, userId, displayName, firm, certificationNumber, specialization, rating, totalFollowers, successRate, isVerified, bio, chatRooms]
+
+    BrokerDashboard:
+      type: object
+      properties:
+        totalSignals:
+          type: integer
+        activeSignals:
+          type: integer
+        successRate:
+          type: number
+        totalFollowers:
+          type: integer
+        monthlyRevenue:
+          type: number
+        offsetAccumulated:
+          type: number
+        recentSignals:
+          type: array
+          items:
+            $ref: "#/components/schemas/FritSignal"
+        performanceChart:
+          type: array
+          items:
+            $ref: "#/components/schemas/ChartPoint"
+        rankPosition:
+          type: integer
+      required: [totalSignals, activeSignals, successRate, totalFollowers, monthlyRevenue, offsetAccumulated, recentSignals, performanceChart, rankPosition]
 
     BrokersResponse:
       type: object
@@ -821,8 +928,192 @@ components:
           type: array
           items:
             $ref: "#/components/schemas/BrokerProfile"
-      required:
-        - brokers
+      required: [brokers]
+
+    BrokerRankEntry:
+      type: object
+      properties:
+        rank:
+          type: integer
+        brokerId:
+          type: integer
+        displayName:
+          type: string
+        avatarUrl:
+          type: string
+          nullable: true
+        firm:
+          type: string
+        isVerified:
+          type: boolean
+        totalSignals:
+          type: integer
+        successRate:
+          type: number
+        totalReturn:
+          type: number
+        followers:
+          type: integer
+        monthlyProfit:
+          type: number
+        badge:
+          type: string
+          enum: [gold, silver, bronze, none]
+        tier:
+          type: string
+          enum: [premium, free]
+        changeInRank:
+          type: integer
+      required: [rank, brokerId, displayName, firm, isVerified, totalSignals, successRate, totalReturn, followers, monthlyProfit, badge, tier, changeInRank]
+
+    BrokerRankingsResponse:
+      type: object
+      properties:
+        rankings:
+          type: array
+          items:
+            $ref: "#/components/schemas/BrokerRankEntry"
+        period:
+          type: string
+        category:
+          type: string
+        lastUpdated:
+          type: string
+      required: [rankings, period, category, lastUpdated]
+
+    AiSignalAlarm:
+      type: object
+      properties:
+        id:
+          type: integer
+        symbol:
+          type: string
+        name:
+          type: string
+        signalType:
+          type: string
+          enum: [buy, sell, watch, breakout, reversal]
+        condition:
+          type: string
+          enum: [price_above, price_below, rsi_overbought, rsi_oversold, macd_cross, volume_spike, pattern_detected]
+        targetValue:
+          type: number
+        currentValue:
+          type: number
+        indicator:
+          type: string
+        confidence:
+          type: number
+        status:
+          type: string
+          enum: [active, triggered, expired]
+        triggerMessage:
+          type: string
+        createdAt:
+          type: string
+        triggeredAt:
+          type: string
+          nullable: true
+      required: [id, symbol, name, signalType, condition, targetValue, currentValue, indicator, confidence, status, triggerMessage, createdAt]
+
+    AiSignalAlarmsResponse:
+      type: object
+      properties:
+        alarms:
+          type: array
+          items:
+            $ref: "#/components/schemas/AiSignalAlarm"
+        activeCount:
+          type: integer
+        triggeredToday:
+          type: integer
+      required: [alarms, activeCount, triggeredToday]
+
+    CreateAiSignalAlarmRequest:
+      type: object
+      properties:
+        symbol:
+          type: string
+        condition:
+          type: string
+        targetValue:
+          type: number
+      required: [symbol, condition, targetValue]
+
+    FritSignal:
+      type: object
+      properties:
+        id:
+          type: integer
+        brokerId:
+          type: integer
+        brokerName:
+          type: string
+        symbol:
+          type: string
+        action:
+          type: string
+          enum: [fire, hit, hold, exit]
+        entryPrice:
+          type: number
+        targetPrice:
+          type: number
+        stopLoss:
+          type: number
+        confidence:
+          type: number
+        timeframe:
+          type: string
+          enum: [scalp, intraday, swing, position]
+        rationale:
+          type: string
+        status:
+          type: string
+          enum: [active, hit_target, stopped_out, expired, cancelled]
+        returnPercent:
+          type: number
+          nullable: true
+        executedAt:
+          type: string
+        expiresAt:
+          type: string
+      required: [id, brokerId, brokerName, symbol, action, entryPrice, targetPrice, stopLoss, confidence, timeframe, rationale, status, executedAt, expiresAt]
+
+    FritSignalsResponse:
+      type: object
+      properties:
+        signals:
+          type: array
+          items:
+            $ref: "#/components/schemas/FritSignal"
+        totalActive:
+          type: integer
+        hitRateToday:
+          type: number
+      required: [signals, totalActive, hitRateToday]
+
+    ExecuteFritRequest:
+      type: object
+      properties:
+        symbol:
+          type: string
+        action:
+          type: string
+          enum: [fire, hit, hold, exit]
+        entryPrice:
+          type: number
+        targetPrice:
+          type: number
+        stopLoss:
+          type: number
+        confidence:
+          type: number
+        timeframe:
+          type: string
+          enum: [scalp, intraday, swing, position]
+        rationale:
+          type: string
+      required: [symbol, action, entryPrice, targetPrice, stopLoss, confidence, timeframe, rationale]
 
     ChatRoom:
       type: object
@@ -850,17 +1141,7 @@ components:
           type: boolean
         lastActivity:
           type: string
-      required:
-        - id
-        - brokerId
-        - brokerName
-        - name
-        - description
-        - monthlyFee
-        - memberCount
-        - isMember
-        - isLiveNow
-        - lastActivity
+      required: [id, brokerId, brokerName, name, description, monthlyFee, memberCount, isMember, isLiveNow, lastActivity]
 
     ChatRoomsResponse:
       type: object
@@ -869,8 +1150,7 @@ components:
           type: array
           items:
             $ref: "#/components/schemas/ChatRoom"
-      required:
-        - rooms
+      required: [rooms]
 
     JoinRoomResult:
       type: object
@@ -881,9 +1161,7 @@ components:
           type: string
         newBalance:
           type: number
-      required:
-        - success
-        - message
+      required: [success, message]
 
     ChatMessage:
       type: object
@@ -910,15 +1188,7 @@ components:
           type: boolean
         createdAt:
           type: string
-      required:
-        - id
-        - roomId
-        - authorId
-        - authorName
-        - isBroker
-        - content
-        - attachedChart
-        - createdAt
+      required: [id, roomId, authorId, authorName, isBroker, content, attachedChart, createdAt]
 
     MessagesResponse:
       type: object
@@ -927,8 +1197,7 @@ components:
           type: array
           items:
             $ref: "#/components/schemas/ChatMessage"
-      required:
-        - messages
+      required: [messages]
 
     TradingOrder:
       type: object
@@ -963,16 +1232,7 @@ components:
           type: string
         createdAt:
           type: string
-      required:
-        - id
-        - symbol
-        - orderType
-        - orderMode
-        - quantity
-        - stopLoss
-        - status
-        - brokerFirm
-        - createdAt
+      required: [id, symbol, orderType, orderMode, quantity, stopLoss, status, brokerFirm, createdAt]
 
     TradingOrdersResponse:
       type: object
@@ -985,9 +1245,7 @@ components:
           type: array
           items:
             $ref: "#/components/schemas/Position"
-      required:
-        - orders
-        - positions
+      required: [orders, positions]
 
     Position:
       type: object
@@ -1008,15 +1266,7 @@ components:
           type: number
         stopLoss:
           type: number
-      required:
-        - symbol
-        - quantity
-        - avgCost
-        - currentPrice
-        - marketValue
-        - gainLoss
-        - gainLossPercent
-        - stopLoss
+      required: [symbol, quantity, avgCost, currentPrice, marketValue, gainLoss, gainLossPercent, stopLoss]
 
     CreateTradingOrderRequest:
       type: object
@@ -1037,13 +1287,7 @@ components:
           type: number
         brokerFirm:
           type: string
-      required:
-        - symbol
-        - orderType
-        - orderMode
-        - quantity
-        - stopLoss
-        - brokerFirm
+      required: [symbol, orderType, orderMode, quantity, stopLoss, brokerFirm]
 
     WatchlistResponse:
       type: object
@@ -1052,8 +1296,7 @@ components:
           type: array
           items:
             $ref: "#/components/schemas/WatchlistSymbol"
-      required:
-        - symbols
+      required: [symbols]
 
     WatchlistSymbol:
       type: object
@@ -1070,13 +1313,7 @@ components:
           type: number
         volume:
           type: integer
-      required:
-        - symbol
-        - name
-        - price
-        - change
-        - changePercent
-        - volume
+      required: [symbol, name, price, change, changePercent, volume]
 
     MarketDataResponse:
       type: object
@@ -1085,8 +1322,7 @@ components:
           type: array
           items:
             $ref: "#/components/schemas/MarketSymbol"
-      required:
-        - data
+      required: [data]
 
     MarketSymbol:
       type: object
@@ -1109,16 +1345,7 @@ components:
           type: number
         marketCap:
           type: string
-      required:
-        - symbol
-        - name
-        - price
-        - change
-        - changePercent
-        - volume
-        - high
-        - low
-        - marketCap
+      required: [symbol, name, price, change, changePercent, volume, high, low, marketCap]
 
     WalletBalance:
       type: object
@@ -1133,12 +1360,11 @@ components:
           type: number
         totalEarnings:
           type: number
-      required:
-        - balance
-        - investedAmount
-        - availableBalance
-        - pendingDeposits
-        - totalEarnings
+        offsetAccumulated:
+          type: number
+        offsetPercent:
+          type: number
+      required: [balance, investedAmount, availableBalance, pendingDeposits, totalEarnings, offsetAccumulated, offsetPercent]
 
     DepositRequest:
       type: object
@@ -1150,9 +1376,7 @@ components:
           enum: [card, bank_transfer]
         cardLast4:
           type: string
-      required:
-        - amount
-        - paymentMethod
+      required: [amount, paymentMethod]
 
     WithdrawRequest:
       type: object
@@ -1161,9 +1385,7 @@ components:
           type: number
         destinationAccount:
           type: string
-      required:
-        - amount
-        - destinationAccount
+      required: [amount, destinationAccount]
 
     TransactionResult:
       type: object
@@ -1174,15 +1396,13 @@ components:
           type: integer
         amount:
           type: number
+        offsetAmount:
+          type: number
         newBalance:
           type: number
         message:
           type: string
-      required:
-        - success
-        - amount
-        - newBalance
-        - message
+      required: [success, amount, offsetAmount, newBalance, message]
 
     Transaction:
       type: object
@@ -1191,8 +1411,10 @@ components:
           type: integer
         type:
           type: string
-          enum: [deposit, withdrawal, investment, insurance_fee, subscription, chat_room_fee, earnings]
+          enum: [deposit, withdrawal, investment, insurance_fee, subscription, chat_room_fee, earnings, offset]
         amount:
+          type: number
+        offsetAmount:
           type: number
         description:
           type: string
@@ -1201,13 +1423,7 @@ components:
           enum: [pending, completed, failed]
         createdAt:
           type: string
-      required:
-        - id
-        - type
-        - amount
-        - description
-        - status
-        - createdAt
+      required: [id, type, amount, offsetAmount, description, status, createdAt]
 
     TransactionsResponse:
       type: object
@@ -1216,8 +1432,87 @@ components:
           type: array
           items:
             $ref: "#/components/schemas/Transaction"
-      required:
-        - transactions
+      required: [transactions]
+
+    OffsetCalculationRequest:
+      type: object
+      properties:
+        amount:
+          type: number
+        transactionType:
+          type: string
+      required: [amount, transactionType]
+
+    OffsetCalculationResult:
+      type: object
+      properties:
+        originalAmount:
+          type: number
+        offsetAmount:
+          type: number
+        offsetPercent:
+          type: number
+        netAmount:
+          type: number
+        surplusAccumulated:
+          type: number
+        breakdown:
+          type: object
+          properties:
+            baseAmount:
+              type: number
+            mandatoryOffset:
+              type: number
+            insuranceFee:
+              type: number
+            netToInvest:
+              type: number
+          required: [baseAmount, mandatoryOffset, insuranceFee, netToInvest]
+      required: [originalAmount, offsetAmount, offsetPercent, netAmount, surplusAccumulated, breakdown]
+
+    NewsArticle:
+      type: object
+      properties:
+        id:
+          type: integer
+        title:
+          type: string
+        summary:
+          type: string
+        content:
+          type: string
+        category:
+          type: string
+          enum: [stocks, crypto, etf, macro, earnings, ipo]
+        imageUrl:
+          type: string
+        source:
+          type: string
+        sourceUrl:
+          type: string
+        relatedTickers:
+          type: array
+          items:
+            type: string
+        sentiment:
+          type: string
+          enum: [bullish, bearish, neutral]
+        publishedAt:
+          type: string
+      required: [id, title, summary, category, source, sourceUrl, relatedTickers, sentiment, publishedAt]
+
+    NewsResponse:
+      type: object
+      properties:
+        articles:
+          type: array
+          items:
+            $ref: "#/components/schemas/NewsArticle"
+        total:
+          type: integer
+        page:
+          type: integer
+      required: [articles, total, page]
 
     SubscriptionPlan:
       type: object
@@ -1240,14 +1535,7 @@ components:
             type: string
         isCurrentPlan:
           type: boolean
-      required:
-        - id
-        - name
-        - tier
-        - price
-        - billingCycle
-        - features
-        - isCurrentPlan
+      required: [id, name, tier, price, billingCycle, features, isCurrentPlan]
 
     SubscriptionPlansResponse:
       type: object
@@ -1258,9 +1546,7 @@ components:
             $ref: "#/components/schemas/SubscriptionPlan"
         currentTier:
           type: string
-      required:
-        - plans
-        - currentTier
+      required: [plans, currentTier]
 
     SubscribeRequest:
       type: object
@@ -1272,9 +1558,7 @@ components:
           enum: [card, wallet]
         cardLast4:
           type: string
-      required:
-        - planId
-        - paymentMethod
+      required: [planId, paymentMethod]
 
     SubscriptionResult:
       type: object
@@ -1287,10 +1571,7 @@ components:
           type: string
         expiresAt:
           type: string
-      required:
-        - success
-        - message
-        - newTier
+      required: [success, message, newTier]
 
     AffiliateProduct:
       type: object
@@ -1320,19 +1601,9 @@ components:
           type: string
         isLoanEligible:
           type: boolean
-      required:
-        - id
-        - name
-        - description
-        - price
-        - imageUrl
-        - category
-        - provider
-        - providerLogo
-        - rating
-        - reviewCount
-        - affiliateUrl
-        - isLoanEligible
+        commissionRate:
+          type: number
+      required: [id, name, description, price, imageUrl, category, provider, providerLogo, rating, reviewCount, affiliateUrl, isLoanEligible, commissionRate]
 
     AffiliateProductsResponse:
       type: object
@@ -1347,7 +1618,4 @@ components:
             type: string
         total:
           type: integer
-      required:
-        - products
-        - categories
-        - total
+      required: [products, categories, total]

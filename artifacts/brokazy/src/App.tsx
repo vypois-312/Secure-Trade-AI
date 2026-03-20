@@ -7,8 +7,12 @@ import Layout from "./components/layout"
 import FeedPage from "./pages/feed"
 import MarketplacePage from "./pages/marketplace"
 import BrokersPage from "./pages/brokers"
+import BrokerDashboardPage from "./pages/broker-dashboard"
+import RankingsPage from "./pages/rankings"
+import SignalsPage from "./pages/signals"
 import TradingPage from "./pages/trading"
 import WalletPage from "./pages/wallet"
+import NewsPage from "./pages/news"
 import SubscriptionsPage from "./pages/subscriptions"
 import AffiliatePage from "./pages/affiliate"
 
@@ -21,24 +25,22 @@ const queryClient = new QueryClient({
   }
 })
 
-// Simple generic Not Found page matching the dark theme
 function NotFound() {
   return (
     <div className="min-h-[70vh] flex flex-col items-center justify-center text-center">
       <h1 className="text-6xl font-display font-bold text-white mb-4">404</h1>
-      <p className="text-xl text-muted-foreground mb-8">Page not found</p>
-      <a href="/" className="px-6 py-3 rounded-xl font-semibold bg-primary text-primary-foreground hover:bg-primary/90 transition-colors">
+      <p className="text-xl text-muted-foreground mb-8">Page not found in the Brokazy Terminal.</p>
+      <a href="/" className="px-8 py-3 rounded-xl font-semibold bg-primary text-primary-foreground hover:bg-primary/90 transition-colors shadow-lg shadow-primary/20">
         Return Home
       </a>
     </div>
   )
 }
 
-// Simple Profile placeholder
 function ProfilePage() {
   return (
-    <div className="p-8 text-center text-muted-foreground">
-      Profile Management Coming Soon
+    <div className="p-12 text-center text-muted-foreground font-mono tracking-widest uppercase">
+      Profile Management Module Loading...
     </div>
   )
 }
@@ -50,7 +52,11 @@ function Router() {
         <Route path="/" component={FeedPage} />
         <Route path="/marketplace" component={MarketplacePage} />
         <Route path="/brokers" component={BrokersPage} />
+        <Route path="/broker-dashboard" component={BrokerDashboardPage} />
+        <Route path="/rankings" component={RankingsPage} />
+        <Route path="/signals" component={SignalsPage} />
         <Route path="/trading" component={TradingPage} />
+        <Route path="/news" component={NewsPage} />
         <Route path="/wallet" component={WalletPage} />
         <Route path="/subscriptions" component={SubscriptionsPage} />
         <Route path="/affiliate" component={AffiliatePage} />

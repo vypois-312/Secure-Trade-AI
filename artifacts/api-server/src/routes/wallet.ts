@@ -19,12 +19,17 @@ router.get("/wallet/balance", async (req, res) => {
     const investedAmount = investments.reduce((s, i) => s + Number(i.amount), 0);
     const balance = Number(user.walletBalance);
 
+    const OFFSET_PERCENT = 0.20;
+    const offsetAccumulated = balance * OFFSET_PERCENT;
+
     res.json({
       balance,
       investedAmount,
-      availableBalance: balance,
+      availableBalance: balance - investedAmount,
       pendingDeposits: 0,
       totalEarnings: investedAmount * 0.023,
+      offsetAccumulated: parseFloat(offsetAccumulated.toFixed(2)),
+      offsetPercent: 20,
     });
   } catch (e) {
     console.error(e);

@@ -1,9 +1,10 @@
-@import url('https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&family=Outfit:wght@300;400;500;600;700;800&display=swap');
+@import url('https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&family=JetBrains+Mono:wght@400;500;700&family=Outfit:wght@300;400;500;600;700;800&display=swap');
 @import "tailwindcss";
 
 @theme inline {
   --font-sans: 'Inter', sans-serif;
   --font-display: 'Outfit', sans-serif;
+  --font-mono: 'JetBrains Mono', monospace;
 
   --color-background: hsl(var(--background));
   --color-foreground: hsl(var(--foreground));
@@ -43,43 +44,39 @@
 }
 
 :root {
-  /* Deep dark financial theme */
-  --background: 222 47% 7%;
+  /* Silicon Valley Elite Fintech Theme - Ultra Dark */
+  --background: 220 20% 7%;
   --foreground: 210 40% 98%;
   
-  /* Slightly lighter for cards */
-  --card: 222 47% 11%;
+  --card: 220 18% 11%;
   --card-foreground: 210 40% 98%;
   
-  --popover: 222 47% 11%;
+  --popover: 220 18% 11%;
   --popover-foreground: 210 40% 98%;
   
-  /* Electric Blue */
-  --primary: 217 91% 60%;
+  /* Electric Indigo / Blue */
+  --primary: 236 84% 62%;
   --primary-foreground: 210 40% 98%;
   
-  /* Navy surface elements */
   --secondary: 217 32% 17%;
   --secondary-foreground: 210 40% 98%;
   
   --muted: 217 32% 17%;
   --muted-foreground: 215 20% 65%;
   
-  /* Gold/Amber for premium */
-  --accent: 43 74% 49%;
-  --accent-foreground: 210 40% 98%;
+  /* Gold / Amber for Premium / Offset */
+  --accent: 43 96% 56%;
+  --accent-foreground: 220 20% 7%;
   
-  /* Risks/Destructive */
   --destructive: 0 84% 60%;
   --destructive-foreground: 210 40% 98%;
 
-  /* Gains/Success */
   --success: 142 71% 45%;
   --success-foreground: 210 40% 98%;
   
   --border: 217 32% 17%;
   --input: 217 32% 17%;
-  --ring: 217 91% 60%;
+  --ring: 236 84% 62%;
   
   --radius: 1rem;
 }
@@ -92,8 +89,8 @@
   body {
     @apply font-sans antialiased bg-background text-foreground;
     background-image: 
-      radial-gradient(circle at 15% 50%, rgba(59, 130, 246, 0.08), transparent 25%),
-      radial-gradient(circle at 85% 30%, rgba(251, 191, 36, 0.05), transparent 25%);
+      radial-gradient(circle at 15% 50%, rgba(59, 130, 246, 0.05), transparent 25%),
+      radial-gradient(circle at 85% 30%, rgba(251, 191, 36, 0.03), transparent 25%);
     background-attachment: fixed;
   }
 
@@ -123,12 +120,16 @@
   .text-gradient-premium {
     @apply bg-clip-text text-transparent bg-gradient-to-r from-amber-200 to-accent;
   }
+  
+  .font-numbers {
+    font-family: var(--font-mono);
+    font-variant-numeric: tabular-nums;
+  }
 }
 
-/* Custom scrollbar for a polished feel */
 ::-webkit-scrollbar {
-  width: 8px;
-  height: 8px;
+  width: 6px;
+  height: 6px;
 }
 
 ::-webkit-scrollbar-track {
@@ -137,7 +138,7 @@
 
 ::-webkit-scrollbar-thumb {
   background: hsl(var(--border));
-  border-radius: 4px;
+  border-radius: 3px;
 }
 
 ::-webkit-scrollbar-thumb:hover {
